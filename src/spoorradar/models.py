@@ -11,6 +11,24 @@ from dataclasses import dataclass, field
 DELAY_LIMITS = (180, 300, 600)
 
 
+def base_train(train_no: int) -> int:
+    """Het treinnummer waar een vervangende trein voor rijdt; een gewoon nummer blijft gelijk.
+
+    Vervangende treinen hebben zes cijfers: het eerste cijfer (1, 2, 3 of 7) of de reeks 69 staat
+    voor het echte nummer, zoals 301765 voor trein 1765 (InfoPlus, paragraaf 2.8).
+    """
+    if 690_000 <= train_no <= 699_999:
+        return train_no - 690_000 or train_no
+    if 100_000 <= train_no <= 399_999 or 700_000 <= train_no <= 749_999:
+        return train_no % 100_000 or train_no
+    return train_no
+
+
+def series_of(train_no: int) -> int:
+    """De treinserie: het honderdtal van het (echte) treinnummer."""
+    return base_train(train_no) // 100 * 100
+
+
 def delay_class(delay_s: int | None) -> int:
     """0 op tijd, 1 licht vertraagd, 2 vertraagd, 3 zwaar vertraagd."""
     if delay_s is None:

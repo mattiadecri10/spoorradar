@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from ..models import MaterialUnit
+from ..models import MaterialUnit, series_of
 
 NS_OPERATORS = ("NS", "NS Int", "R-net NS")
 
@@ -117,7 +117,7 @@ class Service:
 
     @property
     def series(self) -> int:
-        return self.train_no // 100 * 100
+        return series_of(self.train_no)
 
     def stop_at(self, station: str) -> Stop | None:
         for stop in self.stops:

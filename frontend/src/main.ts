@@ -61,8 +61,12 @@ function timeQuery(): string {
 }
 
 const sheet = initSheet($('lijst'), $('sheet-handle'));
-const list = createList($<HTMLUListElement>('train-list'), $<HTMLButtonElement>('more'), stations, (nr) =>
-  select({ kind: 'train', nr }),
+const list = createList(
+  $<HTMLUListElement>('train-list'),
+  $<HTMLButtonElement>('more'),
+  stations,
+  (nr) => select({ kind: 'train', nr }),
+  config.names ?? {},
 );
 const panel = createPanel($('panel'), $('panel-body'), config.lang, (next) => select(next), timeQuery);
 const theme = initTheme($<HTMLButtonElement>('theme-btn'), (next) => mapApi?.setTheme(next));

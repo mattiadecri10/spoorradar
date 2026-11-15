@@ -14,11 +14,12 @@ export function createList(
   more: HTMLButtonElement,
   stations: Map<string, Station>,
   onPick: (nr: number) => void,
+  firstNames: Record<string, string> = {},
 ): ListView {
   let limit = PAGE;
   let last: { trains: Train[]; cancelled: Cancelled[] | null; selectedNr: number | null } | null = null;
 
-  const name = (code: string): string => stations.get(code)?.name ?? code;
+  const name = (code: string): string => stations.get(code)?.name ?? firstNames[code] ?? code;
 
   function trainRow(t: Train, selectedNr: number | null): string {
     const next = t.next ? `${T('list.next')}: ${esc(name(t.next))} · ` : '';

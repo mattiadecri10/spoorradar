@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from ..backfill.rdt import DayAggregator
+from ..models import series_of
 
 TZ = ZoneInfo("Europe/Amsterdam")
 MIN_TRAINS_PER_DAY = 10  # grens voor een eigen trajectpagina
@@ -29,7 +30,7 @@ def rollup_day(conn: sqlite3.Connection, day: str, now: int) -> int:
     agg = DayAggregator()
     for operator, type_name, train_no, station, planned, cancelled, delay in rows:
         hour = datetime.fromtimestamp(planned, TZ).strftime("%H")
-        agg.add_arrival(day, operator or "Onbekend", type_name or "Onbekend", str(train_no // 100 * 100), station, hour,
+        agg.add_arrival(day, operator or "Onbekend", type_name or "Onbekend", str(series_of(train_no)), station, hour,
                         bool(cancelled), (delay or 0) / 60)
     coverage = _coverage(conn, day, now)
     with conn:
@@ -84,3 +85,27 @@ def build_route_pairs(conn: sqlite3.Connection, today: str, days: int = 7) -> in
             "AND d.station != s.station GROUP BY 1, 2 HAVING COUNT(*) >= ?",
             (len(full), *full, MIN_TRAINS_PER_DAY * len(full)))
     return conn.execute("SELECT COUNT(*) FROM route_pairs").fetchone()[0]
+
+
+def merge_replacement_series(conn: sqlite3.Connection) -> int:
+    """Telt cijfers van vervangende treinen (zes cijfers) op bij de serie van de trein die ze vervangen.
+
+    Eenmalig nodig voor cijfers die zijn ingelezen voordat `series_of` bestond; opnieuw draaien doet niets.
+    """
+    rows = conn.execute(
+        "SELECT service_date, key, n_planned, n_cancelled, n_ontime3, n_ontime5, n_late10, sum_delay_min, source "
+        "FROM agg_day WHERE dim = 'series' AND length(key) = 6").fetchall()
+    moved = [(row, str(series_of(int(row[1])))) for row in rows if row[1].isdigit() and str(series_of(int(row[1]))) != row[1]]
+    with conn:
+        for (day, key, *counts, source), target in moved:
+            conn.execute(
+                "INSERT INTO agg_day VALUES (?, 'series', ?, ?, ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT (service_date, dim, key) DO UPDATE SET n_planned = n_planned + excluded.n_planned, "
+                "n_cancelled = n_cancelled + excluded.n_cancelled, n_ontime3 = n_ontime3 + excluded.n_ontime3, "
+                "n_ontime5 = n_ontime5 + excluded.n_ontime5, n_late10 = n_late10 + excluded.n_late10, "
+                "sum_delay_min = sum_delay_min + excluded.sum_delay_min", (day, target, *counts, source))
+            conn.execute("DELETE FROM agg_day WHERE service_date = ? AND dim = 'series' AND key = ?", (day, key))
+        wrong = conn.execute("SELECT DISTINCT train_no FROM services WHERE train_no >= 100000").fetchall()
+        conn.executemany("UPDATE services SET series = ? WHERE train_no = ? AND series != ?",
+                         [(series_of(n), n, series_of(n)) for (n,) in wrong])
+    return len(moved)

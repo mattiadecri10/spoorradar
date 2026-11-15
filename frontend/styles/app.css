@@ -632,8 +632,21 @@ a {
   color: var(--text);
 }
 
-.maplibregl-ctrl-attrib {
+.attrib {
+  position: absolute;
+  right: 0;
+  bottom: 148px; /* boven het ingeklapte paneel op mobiel */
+  z-index: 1;
+  margin: 0;
+  padding: 2px 8px;
+  background: color-mix(in srgb, var(--surface-1) 80%, transparent);
+  border-radius: 6px 0 0 0;
+  color: var(--text-2);
   font: 11px/1.4 var(--font);
+}
+
+.attrib a {
+  color: var(--text-2);
 }
 
 :root:not([data-theme='light']) .maplibregl-ctrl-attrib {
@@ -949,6 +962,10 @@ a {
     position: relative;
     inset: auto;
     min-width: 0;
+  }
+
+  .attrib {
+    bottom: 0;
   }
 
   .panel {

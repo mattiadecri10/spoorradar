@@ -89,6 +89,8 @@ export interface Config {
   texts: Record<string, string>;
   maplibre: string;
   initial: RawSnapshot | null;
+  /** Namen van de stations in de eerste momentopname, voor de eerste weergave van de lijst. */
+  names?: Record<string, string>;
 }
 
 export function decodeSnapshot(raw: RawSnapshot): Snapshot {

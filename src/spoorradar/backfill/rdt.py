@@ -20,6 +20,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+from ..models import series_of
 from ..store.db import SCHEMA
 
 log = logging.getLogger(__name__)
@@ -91,7 +92,7 @@ class DayAggregator:
                 self.skipped += 1
                 return False
         number = row[4]
-        series = str(int(number) // 100 * 100) if number.isdigit() else number
+        series = str(series_of(int(number))) if number.isdigit() else number
         self.add_arrival(row[1], row[3], train_type, series, row[9], arrival[11:13], cancelled, delay)
         return True
 
@@ -134,7 +135,7 @@ class DetailWriter:
         cur = self.conn.execute(
             "INSERT OR IGNORE INTO services (service_date, train_no, operator, type_name, series, origin, destination, "
             "first_dep, last_arr, cancelled, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'rdt')",
-            (first[1], number, first[3], first[2], number // 100 * 100, first[9], last[9],
+            (first[1], number, first[3], first[2], series_of(number), first[9], last[9],
              _epoch(first[14]), _epoch(last[11]), level),
         )
         if cur.rowcount == 0:

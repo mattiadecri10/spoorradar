@@ -66,7 +66,7 @@ export async function createMap(
   map.on('error', (event) => console.error('kaart:', event.error?.message ?? event));
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
-  map.addControl(new ml.AttributionControl({ compact: true }), 'bottom-right');
+  // De bronvermelding staat vast in de pagina (map.html): zo is hij er direct en hoeft hij niet op de kaart te wachten.
 
   function collection(progress: number): GeoJSON.FeatureCollection {
     const features: GeoJSON.Feature[] = [];

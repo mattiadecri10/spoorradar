@@ -292,14 +292,27 @@ class Stats:
 
     def train_history(self, train_no: int, today: str, limit: int = 30) -> list[dict]:
         rows = self._rows(
-            "SELECT v.service_date, v.cancelled, v.origin, v.destination, "
+            "SELECT v.service_date, v.cancelled, v.origin, v.destination, v.first_dep, v.type_name, v.operator, "
             "(SELECT s.arr_delay FROM stops s WHERE s.service_id = v.id AND s.arr_planned IS NOT NULL "
             " ORDER BY s.seq DESC LIMIT 1), "
             "(SELECT MAX(s.arr_delay) FROM stops s WHERE s.service_id = v.id) "
             "FROM services v WHERE v.train_no = ? AND v.service_date < ? ORDER BY v.service_date DESC LIMIT ?",
             (train_no, today, limit))
-        return [{"date": d, "cancelled": c, "origin": o, "destination": dest, "final": final, "worst": worst}
-                for d, c, o, dest, final, worst in rows]
+        return [{"date": d, "cancelled": c, "origin": o, "destination": dest, "first_dep": dep, "type_name": kind,
+                 "operator": op, "final": final, "worst": worst}
+                for d, c, o, dest, dep, kind, op, final, worst in rows]
+
+    def regular_trains(self, today: str, minimum: int = 14) -> list[int]:
+        """Treinnummers die in de laatste vier weken met ritdetail op minstens `minimum` dagen reden."""
+        def build():
+            anchor = self.detail_anchor(today)
+            if anchor is None:
+                return []
+            start = (date.fromisoformat(anchor) - timedelta(days=27)).isoformat()
+            return [row[0] for row in self._rows(
+                "SELECT train_no FROM services WHERE service_date BETWEEN ? AND ? AND is_bus = 0 AND train_no < 100000 "
+                "GROUP BY train_no HAVING COUNT(*) >= ? ORDER BY train_no", (start, anchor, minimum))]
+        return self._cached(("regular", today, minimum), 3600, build)
 
     def day_trains(self, day: str, limit: int = 15) -> list[dict]:
         """De treinen met de grootste vertraging op een dag."""

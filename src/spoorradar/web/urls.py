@@ -52,9 +52,26 @@ OPERATOR_NAMES = {
 }
 
 
+# Eén merk kan door meer vervoerders worden gereden, en het archief gebruikte vóór december 2025 alleen
+# de merknaam. Voor de cijfers tellen we de varianten bij elkaar, zodat de reeks sinds 2019 doorloopt.
+OPERATOR_BRANDS = {
+    "Blauwnet A": "Blauwnet",
+    "Blauwnet K": "Blauwnet",
+    "R-net Qb": "R-net",
+    "R-net NS": "R-net",
+    "RRReis A": "RRReis",
+    "RRReis K": "RRReis",
+}
+
+
+def operator_brand(key: str) -> str:
+    return OPERATOR_BRANDS.get(key, key)
+
+
 def operator_name(key: str) -> str:
     return OPERATOR_NAMES.get(key, key)
 
 
 def operator_slug(key: str) -> str:
-    return slugify(operator_name(key))
+    """Adres van de vervoerderspagina; varianten van één merk delen een pagina."""
+    return slugify(operator_name(operator_brand(key)))

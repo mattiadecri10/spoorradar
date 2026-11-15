@@ -206,3 +206,12 @@ def test_inflate_has_an_upper_bound():
     bomb = gzip.compress(b"0" * (zmq_client.MAX_MESSAGE_BYTES + 1))
     with pytest.raises(ValueError):
         zmq_client._inflate(bomb)
+
+
+def test_replacement_trains_map_to_their_base_train():
+    from spoorradar.models import base_train, series_of
+
+    assert base_train(2835) == 2835 and series_of(2835) == 2800
+    assert base_train(301765) == 1765 and series_of(301765) == 1700     # vervangt trein 1765
+    assert base_train(703014) == 3014 and base_train(318942) == 18942
+    assert base_train(690536) == 536 and base_train(920001) == 920001   # onbekende reeks blijft zoals hij is

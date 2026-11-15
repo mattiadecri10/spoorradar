@@ -96,7 +96,7 @@ def test_formatting_and_urls():
     assert Fmt("nl").num(12345.4) == "12.345" and Fmt("en").num(12345.4) == "12,345"
     assert Fmt("nl").day("2026-10-30", weekday=True) == "vrijdag 30 oktober 2026"
     assert url("nl", "station", "gouda") == "/station/gouda" and url("en", "route", "a", "b") == "/en/route/a/b"
-    assert slugify("'s-Hertogenbosch") == "s-hertogenbosch" and operator_slug("R-net Qb") == "r-net-qbuzz"
+    assert slugify("'s-Hertogenbosch") == "s-hertogenbosch" and operator_slug("R-net Qb") == "r-net"
     assert charts.heat_step(96) == 0 and charts.heat_step(70) == 4 and charts.diverge_step(-6) == -2
 
 
@@ -139,7 +139,7 @@ def test_redirects_and_not_found(client):
 
 
 def test_train_page_is_noindex(client):
-    assert 'content="noindex, follow"' in client.get("/trein/2801").text
+    assert 'content="noindex' not in client.get("/trein/2801").text   # twintig dagen geschiedenis: vindbaar
     assert 'content="noindex' not in client.get("/station/utrecht-centraal").text
 
 
@@ -256,3 +256,22 @@ def test_rate_limit_and_visit_counter(client):
     ctx.store.save_visits(ctx.visits.take())
     assert ("nl:methode", 5) in [row[1:] for row in ctx.store.visits("2000-01-01")]
     assert "paginaweergaven" in client.get("/status").text
+
+
+def test_operator_variants_share_one_brand_page(client):
+    from spoorradar.web.site import by_brand
+    from spoorradar.web.urls import operator_brand
+
+    assert operator_slug("Blauwnet A") == operator_slug("Blauwnet K") == operator_slug("Blauwnet") == "blauwnet"
+    assert operator_brand("RRReis K") == "RRReis" and operator_brand("NS") == "NS"
+    merged = by_brand({"Blauwnet A": Agg(10, 0, 9, 9, 0, 3), "Blauwnet": Agg(20, 2, 15, 16, 1, 9), "63": Agg(5), ".": Agg(1)})
+    assert set(merged) == {"Blauwnet"} and merged["Blauwnet"].planned == 30 and merged["Blauwnet"].ontime3 == 24
+
+
+def test_train_page_has_its_own_figures(client):
+    page = client.get("/trein/2801").text          # deze trein was elke dag 10 minuten te laat
+    assert "Rotterdam Centraal – Utrecht Centraal" in page and "0 keer met minder dan 3 minuten" in page
+    assert "+10 min" in page and "0 van 20" in page
+    cancelled = client.get("/trein/2803").text     # deze trein viel elke dag uit
+    assert "Op alle 20 dagen" in cancelled
+    assert "/trein/2801</loc>" in client.get("/sitemaps/trains.xml").text

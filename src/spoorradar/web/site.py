@@ -16,13 +16,13 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from ..models import delay_class
+from ..models import delay_class, series_of
 from ..stats.queries import Agg
 from . import charts, i18n
 from .fmt import Fmt
 from .pages import _script_json, assets, env
-from .urls import LANGS, operator_name, operator_slug, slugify, url
-from .views import board_rows, train_view
+from .urls import LANGS, operator_brand, operator_name, operator_slug, slugify, url
+from .views import board_rows, hm, train_view
 
 router = APIRouter()
 TZ = ZoneInfo("Europe/Amsterdam")
@@ -444,7 +444,7 @@ def punctuality(request: Request, lang: str, period: str | None = None) -> HTMLR
         context["coverage"] = quality.get(start)
         context["prev_day"], context["next_day"] = stats.neighbours(start)
 
-    operators = ranked({k: v for k, v in stats.ranking("operator", start, end).items() if not k.isdigit()}, operator_name,
+    operators = ranked(by_brand(stats.ranking("operator", start, end)), operator_name,
                        lambda key: url(lang, "operator", operator_slug(key)), max(20, n_days * 5))
     station_aggs = stats.ranking("station", start, end)
     stations = ranked({k: v for k, v in station_aggs.items() if k in places.by_code}, places.name,
@@ -702,7 +702,7 @@ def series(request: Request, lang: str, number: int) -> Response:
     cols = {name: i for i, name in enumerate(snap.get("cols", []))}
     running = [{"nr": r[cols["nr"]], "delay": r[cols["delay"]], "cls": r[cols["cls"]], "next": places.name(r[cols["next"]]),
                 "destination": places.name(r[cols["to"]])}
-               for r in snap.get("trains", []) if r[cols["nr"]] // 100 * 100 == number]
+               for r in snap.get("trains", []) if series_of(r[cols["nr"]]) == number]
     stops = [places.by_code[c] for c in stats.series_stops(number, _today(ctx).isoformat()) if c in places.by_code]
     if cur.planned:
         intro = L(
@@ -733,9 +733,38 @@ def series(request: Request, lang: str, number: int) -> Response:
                                        f"Share on time for series {number} per month")) if len(months) > 2 else "")
 
 
+def by_brand(aggs: dict[str, Agg]) -> dict[str, Agg]:
+    """Cijfers per vervoerder, met de varianten van één merk bij elkaar geteld; foutieve sleutels vallen weg."""
+    merged: dict[str, Agg] = {}
+    for key, agg in aggs.items():
+        if key.isdigit() or len(key) < 2:
+            continue
+        brand = operator_brand(key)
+        merged[brand] = merged.get(brand, Agg()) + agg
+    return merged
+
+
+def _brand_total(stats, brand: str, start: str, end: str) -> Agg:
+    total = Agg()
+    for key in stats.keys("operator"):
+        if operator_brand(key) == brand:
+            total = total + stats.total("operator", key, start, end)
+    return total
+
+
+def _brand_months(stats, brand: str) -> list[tuple[str, Agg]]:
+    months: dict[str, Agg] = {}
+    for key in stats.keys("operator"):
+        if operator_brand(key) == brand:
+            for ym, agg in stats.by_period("operator", key, "month"):
+                months[ym] = months.get(ym, Agg()) + agg
+    return sorted(months.items())
+
+
 def _operators(stats) -> dict[str, str]:
     """Adres -> naam in de data, voor alle vervoerders met cijfers."""
-    return {operator_slug(key): key for key in stats.keys("operator") if not key.isdigit()}
+    return {operator_slug(key): operator_brand(key) for key in stats.keys("operator")
+            if not key.isdigit() and len(key) >= 2}
 
 
 @both("operator", "/{slug}")
@@ -750,14 +779,15 @@ def operator(request: Request, lang: str, slug: str) -> Response:
     if key is None or window is None:
         return not_found(request, lang, slug)
     name = operator_name(key)
-    cur = stats.total("operator", key, *window)
-    prev = stats.total("operator", key, *_before(*window))
+    cur = _brand_total(stats, key, *window)
+    prev = _brand_total(stats, key, *_before(*window))
     national = stats.total("all", "", *window)
-    months = stats.by_period("operator", key, "month")
+    months = _brand_months(stats, key)
     catalog = stats.series_catalog(_today(ctx).isoformat())
     series_aggs = stats.ranking("series", *window)
     rows = [{"number": n, "label": series_label(n, catalog, places, lang), "agg": series_aggs.get(str(n)),
-             "per_day": entry["per_day"]} for n, entry in sorted(catalog.items()) if entry.get("operator") == key]
+             "per_day": entry["per_day"]} for n, entry in sorted(catalog.items())
+            if operator_brand(entry.get("operator") or "") == key]
     share = 100 * cur.planned / national.planned if national.planned else None
     if cur.planned:
         intro = L(
@@ -792,15 +822,48 @@ def train(request: Request, lang: str, number: int) -> Response:
                 "cls": delay_class(row["final"])} for row in ctx.stats.train_history(number, _today(ctx).isoformat())]
     if view is None and not history:
         return not_found(request, lang, str(number))
-    series_no = number // 100 * 100
+    series_no = series_of(number)
+    Fmt(lang)
+    ran = [row for row in history if row["cancelled"] != 2 and row["final"] is not None]
+    summary = None
+    intro = ""
+    name = L(f"Trein {number}", f"Train {number}")
+    if history:
+        latest = history[0]
+        route = f"{latest['origin']} – {latest['destination']}"
+        name = f"{name} {route}"
+        on_time = sum(1 for row in ran if row["final"] < 180)
+        cancelled = sum(1 for row in history if row["cancelled"] == 2)
+        summary = {"days": len(history), "ran": len(ran), "on_time": 100 * on_time / len(ran) if ran else None,
+                   "avg": sum(max(0, row["final"]) for row in ran) / len(ran) / 60 if ran else None,
+                   "cancelled": cancelled, "worst": max((row["final"] for row in ran), default=None)}
+        kind = i18n.train_type(latest["type_name"], lang) or L("trein", "train")
+        leaves = f" {L('om', 'at')} {hm(latest['first_dep'])}" if latest["first_dep"] else ""
+        intro = L(
+            f"Trein {number} is een {kind} van {operator_name(latest['operator'] or '')} en vertrekt{leaves} uit "
+            f"{latest['origin']} naar {latest['destination']}. ",
+            f"Train {number} is a {operator_name(latest['operator'] or '')} {kind} that leaves {latest['origin']}"
+            f"{leaves} for {latest['destination']}. ")
+        if ran:
+            intro += L(
+                f"Op de laatste {len(history)} dagen dat hij reed, kwam hij {on_time} keer met minder dan 3 minuten "
+                f"vertraging op zijn eindpunt aan en viel hij {cancelled} keer uit.",
+                f"On the last {len(history)} days it was scheduled, it reached its final stop less than 3 minutes "
+                f"late {on_time} times and was cancelled {cancelled} times.")
+        elif cancelled:
+            intro += L(f"Op alle {cancelled} dagen waarop hij de laatste tijd was gepland, viel hij uit.",
+                       f"It was cancelled on all {cancelled} days it was recently scheduled.")
+    description = intro or L(f"Trein {number}: waar de trein nu rijdt en de vertraging per stop.",
+                             f"Train {number}: where it is now and the delay at each stop.")
     return render(
-        request, lang, "train.html", name="train", parts=(number,), noindex=True, live=True,
-        title=L(f"Trein {number}: actuele positie en vertraging", f"Train {number}: live position and delay"),
-        description=L(f"Trein {number}: waar de trein nu rijdt, de vertraging per stop en de afgelopen dagen.",
-                      f"Train {number}: where it is now, the delay at each stop and the past days."),
+        request, lang, "train.html", name="train", parts=(number,), live=True,
+        # Vindbaar zodra er genoeg geschiedenis is om de pagina eigen inhoud te geven.
+        noindex=len(history) < 14 or number >= 100_000,
+        title=L(f"{name}: vertraging", f"{name}: delays"), description=description,
         crumbs=[(L(f"Treinserie {series_no}", f"Series {series_no}"), url(lang, "series", series_no)),
                 (L(f"Trein {number}", f"Train {number}"), url(lang, "train", number))],
-        number=number, nr=number, train=view, history=history, series_no=series_no, bare=True)
+        number=number, nr=number, train=view, history=history, series_no=series_no, bare=True, intro=intro,
+        summary=summary)
 
 
 # --- storingen, zoeken, tekstpagina's -------------------------------------------
@@ -944,7 +1007,7 @@ def _sitemap(base: str, entries: list[tuple[str, tuple]]) -> Response:
     return Response("\n".join(out), media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
 
 
-SITEMAPS = ("pages", "stations", "routes", "series", "operators", "periods")
+SITEMAPS = ("pages", "stations", "routes", "series", "operators", "trains", "periods")
 
 
 @router.get("/sitemap.xml", include_in_schema=False)
@@ -974,8 +1037,10 @@ def sitemap(name: str, request: Request) -> Response:
         entries = [("series", (key,)) for key, agg in sorted(stats.ranking("series", *window).items())
                    if key.isdigit() and agg.planned >= 365]
     elif name == "operators" and window:
-        aggs = stats.ranking("operator", *window)
-        entries = [("operator", (operator_slug(key),)) for key in sorted(aggs) if aggs[key].planned and not key.isdigit()]
+        aggs = by_brand(stats.ranking("operator", *window))
+        entries = [("operator", (operator_slug(key),)) for key in sorted(aggs) if aggs[key].planned]
+    elif name == "trains":
+        entries = [("train", (number,)) for number in stats.regular_trains(_today(ctx).isoformat())]
     elif name == "periods":
         days = stats.by_period("all", "", "day")
         quality = stats.quality("0000", "9999")

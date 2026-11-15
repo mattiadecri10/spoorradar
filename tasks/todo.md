@@ -453,3 +453,12 @@ Vervolg, in deze volgorde:
 3. Eerste drie maanden: bezoek per paginasoort volgen op `/status`; pas daarna kiezen voor advertenties, affiliate of een betaalde dienst.
 4. Productideeën: melding bij vertraging van je vaste trein, herinnering voor geld terug bij vertraging, openbare API en CSV, insluitbare widget voor stations, jaarlijks punctualiteitsrapport voor de pers.
 
+### Verbeterpunten (15-11-2026, avond)
+
+- Vervangende treinen: een zescijferig nummer telt nu mee bij de serie van de trein die hij vervangt (301765 hoort bij trein 1765, serie 1700). Gecontroleerd op oktober 2026: alle 2.631 ritten in de reeks 30xxxx hadden dezelfde dag een basistrein met dezelfde route. De bestaande cijfers zijn samengevoegd (61.170 dagcijfers verplaatst). Reeksen die de documentatie niet noemt (90xxxx tot 92xxxx) blijven staan.
+- Niet opgelost bij vervangende treinen: de vervallen stops van de basistrein tellen nog als uitval, ook als de vervangende trein ze rijdt. Dat verhoogt ons uitvalcijfer; hoeveel is niet gemeten.
+- Vervoerders: varianten van één merk delen nu één pagina en één regel in de ranglijst (Blauwnet, R-net, RRReis), zodat de reeks sinds 2019 doorloopt. Foutieve sleutels uit het archief (cijfers, een punt) vallen weg.
+- Treinpagina's: eigen cijfers over de laatste 30 dagen (op tijd op het eindpunt, gemiddelde en grootste vertraging, uitval) en een inleiding met route en vertrektijd. Vindbaar vanaf 14 dagen geschiedenis; er is een sitemap voor treinen die in vier weken minstens 14 keer reden.
+- Kaartpagina: Lighthouse-snelheid van 83 naar 100, grootste element van 4,7 s naar 1,1 s. De oorzaak was de bronvermelding van de kaart, die pas verscheen als de kaartbibliotheek klaar was; die staat nu vast in de pagina. De kaart zelf tekent op een trage telefoon nog steeds pas na enkele seconden; lijst en tellers staan er direct.
+- 57 Python-tests en 12 frontend-tests slagen. Nog niet gecommit.
+

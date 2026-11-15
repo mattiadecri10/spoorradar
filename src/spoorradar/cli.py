@@ -56,11 +56,12 @@ def main(argv: list[str] | None = None) -> None:
         for row in year_summary(settings.db_path):
             print(row)
     elif args.cmd == "rollup":
-        from .stats.rollup import build_route_pairs, rollup_recent
+        from .stats.rollup import build_route_pairs, merge_replacement_series, rollup_recent
         from .store.db import Store
 
         store = Store(settings.db_path)
         now = int(time.time())
+        print("vervangende treinen samengevoegd:", merge_replacement_series(store.conn))
         print("aankomsten per dag:", rollup_recent(store.conn, now))
         print("trajecten:", build_route_pairs(store.conn, time.strftime("%Y-%m-%d")))
         store.close()

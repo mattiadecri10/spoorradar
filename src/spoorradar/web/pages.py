@@ -68,6 +68,17 @@ def _map_page(request: Request, lang: str) -> HTMLResponse:
         "maplibre": files.get("maplibre", ""),
         "initial": json.loads(ctx.hub.payload),
     }
+    # Namen van de stations in de eerste treinlijst, zodat die meteen compleet op het scherm staat
+    # en niet opnieuw wordt getekend zodra de volledige stationslijst binnen is.
+    snap = config["initial"]
+    codes = {code for row in snap.get("trains", []) for code in row[9:12]} | {
+        code for row in snap.get("cancelled", []) for code in row[3:5]}
+    names = {}
+    for code in codes:
+        station = ctx.tracks.stations.get(code) or ctx.state.station_names.get(code)
+        if station is not None:
+            names[code] = station.name
+    config["names"] = names
     return _render("map.html", lang, site_name=ctx.settings.site_name, assets=files, config_json=_script_json(config),
                    nonce=request.state.nonce, other_lang_url="/en/" if lang == "nl" else "/",
                    path="/" if lang == "nl" else "/en/", base_url=ctx.settings.base_url,

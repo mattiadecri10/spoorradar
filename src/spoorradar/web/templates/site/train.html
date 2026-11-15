@@ -9,6 +9,16 @@
 {% else %}
 <p class="lead">{{ t('train.notfound') }}</p>
 {% endif %}
+{% if intro %}<p class="lead">{{ intro }}</p>{% endif %}
+{% if summary and summary.ran %}
+<dl class="tiles">
+  <div class="tile"><dt>{{ L('Op tijd op het eindpunt', 'On time at the final stop') }}</dt><dd><span class="tile-value num">{{ f.pct(summary.on_time, 0) }}</span></dd></div>
+  <div class="tile"><dt>{{ L('Gemiddelde vertraging', 'Average delay') }}</dt><dd><span class="tile-value num">{{ f.dec(summary.avg) }} min</span></dd></div>
+  <div class="tile"><dt>{{ L('Grootste vertraging', 'Largest delay') }}</dt><dd><span class="tile-value num">{{ f.delay(summary.worst) }}</span></dd></div>
+  <div class="tile"><dt>{{ L('Uitgevallen', 'Cancelled') }}</dt><dd><span class="tile-value num">{{ summary.cancelled }} {{ L('van', 'of') }} {{ summary.days }}</span></dd></div>
+</dl>
+<p class="note">{{ L('Over de laatste', 'Over the last') }} {{ summary.days }} {{ L('dagen waarop deze trein was gepland. Op tijd betekent: minder dan 3 minuten te laat.', 'days on which this train was scheduled. On time means: less than 3 minutes late.') }}</p>
+{% endif %}
 {% if history %}
 <section>
   <h2>{{ L('De afgelopen dagen', 'The past days') }}</h2>
