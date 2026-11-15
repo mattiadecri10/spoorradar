@@ -1,0 +1,8 @@
+{% extends "site/base.html" %}
+{% block content %}
+<h1>{{ L('Zoeken', 'Search') }}</h1>
+{% if q and not hits %}<p class="lead">{{ L('Geen station gevonden voor', 'No station found for') }} “{{ q }}”. {{ L('Zoek op een stationsnaam of een treinnummer.', 'Search by station name or train number.') }}</p>
+{% elif hits %}<p class="lead">{{ hits|length }} {{ L('stations voor', 'stations for') }} “{{ q }}”</p>
+<ul class="links">{% for p in hits %}<li><a href="{{ u('station', p.slug) }}">{{ p.name }}</a></li>{% endfor %}</ul>
+{% else %}<p class="lead">{{ L('Zoek op een stationsnaam of een treinnummer.', 'Search by station name or train number.') }}</p>{% endif %}
+{% endblock %}

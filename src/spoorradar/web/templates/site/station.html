@@ -1,0 +1,48 @@
+{% extends "site/base.html" %}
+{% import "site/_macros.html" as m %}
+{% block content %}
+<h1>Station {{ place.name }} <span class="badge">{{ place.code }}</span></h1>
+<p class="lead">{{ intro }}</p>
+<section>
+  <h2>{{ L('Vertrek en aankomst nu', 'Departures and arrivals now') }}</h2>
+  <div class="boardbox" data-refresh-src="/partials/station/{{ place.code }}?lang={{ lang }}&amp;bare=1" data-every="30" data-links="{{ u('train') }}">
+    {% include "partials/station.html" %}
+  </div>
+</section>
+{% if tiles %}
+<section>
+  <h2>{{ L('Punctualiteit in de laatste 12 maanden', 'Punctuality over the last 12 months') }}</h2>
+  {{ m.tiles(tiles) }}
+  {{ m.definition(L, u) }}
+  {{ m.dist(cur, f, t) }}
+</section>
+{% endif %}
+{% if chart %}
+<section>
+  <h2>{{ L('Aandeel op tijd per maand sinds 2019', 'Share on time per month since 2019') }}</h2>
+  <div class="chart-wrap">{{ chart }}</div>
+</section>
+{% endif %}
+{% if heat %}
+<section>
+  <h2>{{ L('Wanneer is de kans op vertraging het grootst?', 'When are delays most likely?') }}</h2>
+  <p>{{ L('Het percentage treinen dat op tijd aankwam op', 'The percentage of trains that arrived on time at') }} {{ place.name }}, {{ L('per uur en weekdag, over de laatste 13 maanden.', 'by hour and weekday, over the last 13 months.') }}</p>
+  {{ m.heat(heat, f, L, L('Aandeel op tijd per uur en weekdag', 'Share on time by hour and weekday')) }}
+</section>
+{% endif %}
+{% if routes %}
+<section>
+  <h2>{{ L('Rechtstreeks vanaf', 'Direct trains from') }} {{ place.name }}</h2>
+  <ul class="links">{% for dest, per_day in routes %}<li><a href="{{ u('route', place.slug, dest.slug) }}">{{ place.name }} – {{ dest.name }}</a> <span class="muted num">{{ f.num(per_day) }} {{ L('per dag', 'a day') }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if series %}
+<section>
+  <h2>{{ L('Treinseries op dit station', 'Train series at this station') }}</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">{{ L('Treinserie', 'Train series') }}</th><th scope="col" class="r">{{ L('Op tijd hier', 'On time here') }}</th><th scope="col" class="r">{{ L('Uitval', 'Cancelled') }}</th></tr></thead>
+    <tbody>{% for s in series %}<tr><th scope="row"><a href="{{ u('series', s.number) }}">{{ s.label }}</a></th><td class="r num">{{ f.pct(s.agg.p3) }}</td><td class="r num">{{ f.pct(s.agg.p_cancelled) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "site/base.html" %}
+{% import "site/_macros.html" as m %}
+{% block content %}
+<h1>{{ op_name }}: {{ L('punctualiteit en vertragingen', 'punctuality and delays') }}</h1>
+<p class="lead">{{ intro }}</p>
+{% if tiles %}{{ m.tiles(tiles) }}{{ m.definition(L, u) }}{{ m.dist(cur, f, t) }}{% endif %}
+{% if chart %}
+<section>
+  <h2>{{ L('Aandeel op tijd per maand', 'Share on time per month') }}</h2>
+  <div class="chart-wrap">{{ chart }}</div>
+</section>
+{% endif %}
+{% if rows %}
+<section>
+  <h2>{{ L('Treinseries van', 'Train series of') }} {{ op_name }}</h2>
+  <div class="table-wrap"><table class="data" data-sortable>
+    <thead><tr><th scope="col">{{ L('Treinserie', 'Train series') }}</th><th scope="col" class="r">{{ L('Op tijd', 'On time') }}</th><th scope="col" class="r">{{ L('Uitval', 'Cancelled') }}</th><th scope="col" class="r">{{ L('Ritten per dag', 'Services a day') }}</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><th scope="row"><a href="{{ u('series', r.number) }}">{{ r.label }}</a></th>
+      {% if r.agg and r.agg.p3 is not none %}<td class="r num" data-v="{{ r.agg.p3 }}">{{ f.pct(r.agg.p3) }}</td><td class="r num" data-v="{{ r.agg.p_cancelled }}">{{ f.pct(r.agg.p_cancelled) }}</td>{% else %}<td class="r" data-v="-1">–</td><td class="r" data-v="-1">–</td>{% endif %}
+      <td class="r num" data-v="{{ r.per_day }}">{{ f.num(r.per_day) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

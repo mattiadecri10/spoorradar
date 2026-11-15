@@ -1,0 +1,33 @@
+{% if not station_name %}
+<div class="t-head"><h2>{{ code }}</h2></div>
+<p class="t-sub">{{ t('station.notfound') }}</p>
+{% else %}
+{% if not bare %}<div class="t-head"><h2>{{ station_name }}</h2><span class="badge">{{ code }}</span></div>
+<p class="t-sub"><a href="{{ '/station/' if lang == 'nl' else '/en/station/' }}{{ code }}">{{ t('station.more') }}</a></p>{% endif %}
+<div class="seg tabs" role="group">
+  <button type="button" data-tab="dep" aria-pressed="true">{{ t('station.departures') }}</button>
+  <button type="button" data-tab="arr" aria-pressed="false">{{ t('station.arrivals') }}</button>
+</div>
+{% for pane, rows, word in [('dep', departures, t('station.to')), ('arr', arrivals, t('station.from'))] %}
+<div data-pane="{{ pane }}" {{ 'hidden' if pane == 'arr' }}>
+  {% if not rows %}
+  <p class="muted">{{ t('station.none') }}</p>
+  {% else %}
+  <table class="board">
+    <thead><tr><th scope="col">{{ t('train.planned') }}</th><th scope="col">{{ word }}</th><th scope="col">{{ t('train.platform') }}</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr class="{{ 'is-cancelled' if r.cancelled }}">
+        <td><span class="num">{{ r.planned | hm }}</span><br>
+          {% if r.cancelled %}<span class="chip" data-cls="x">{{ t('status.cancelled') }}</span>
+          {% elif r.delay and r.delay >= 60 %}<span class="chip" data-cls="{{ r.cls }}">+{{ r.delay | delay_min }}</span>{% endif %}</td>
+        <td>{{ r.end }}<br><button type="button" class="linkish" data-train="{{ r.nr }}"><span class="badge">{{ r.type or '?' }}</span> <span class="num">{{ r.nr }}</span></button> <span class="muted">{{ r.operator }}</span></td>
+        <td><span class="num {{ 'changed' if r.platform_changed }}">{{ r.platform or '' }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}

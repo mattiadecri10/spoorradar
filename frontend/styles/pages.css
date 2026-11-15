@@ -1,0 +1,778 @@
+/* Inhoudspagina's: statistieken, stations, trajecten, tekst. De kaartpagina gebruikt app.css. */
+
+body.page {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.page .topbar {
+  position: sticky;
+  top: 0;
+  height: auto;
+  min-height: var(--topbar-h);
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.mainnav {
+  display: none;
+  gap: var(--s1);
+}
+
+.page .mainnav {
+  display: flex;
+  order: 5;
+  flex: 1 0 100%;
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--s3));
+  padding: 0 var(--s3);
+  border-top: 1px solid var(--border);
+  scrollbar-width: none;
+}
+
+.mainnav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color var(--speed) ease-out;
+}
+
+.mainnav a:hover {
+  color: var(--text);
+}
+
+.mainnav a[aria-current='page'] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.content {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--s4) var(--s4) var(--s6);
+}
+
+.content h1 {
+  margin: var(--s3) 0 var(--s3);
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.content h2 {
+  margin: var(--s6) 0 var(--s3);
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.content h3 {
+  margin: 0 0 var(--s2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.content p {
+  margin: 0 0 var(--s3);
+  max-width: 72ch;
+}
+
+.lead {
+  color: var(--text);
+  font-size: 17px;
+}
+
+.note,
+.muted {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.content .live {
+  display: inline-flex;
+  padding: 0;
+  font-size: 14px;
+}
+
+.warn {
+  padding: var(--s3) var(--s4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--delay-2);
+  border-radius: var(--r-control);
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.crumbs li + li::before {
+  content: '/';
+  margin-right: var(--s2);
+  color: var(--text-3);
+}
+
+.crumbs a {
+  color: var(--text-2);
+}
+
+/* --- cijfertegels -------------------------------------------------------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  margin: var(--s4) 0 var(--s3);
+}
+
+.tile {
+  padding: var(--s3) var(--s4);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  min-height: 104px;
+}
+
+.tile dt {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.tile dd {
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.tile-value {
+  white-space: nowrap;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+.tile-delta {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.tile-delta[data-good='yes']::before {
+  content: '▲ ';
+  color: var(--accent);
+}
+
+.tile-delta[data-good='no']::before {
+  content: '▼ ';
+  color: var(--delay-2);
+}
+
+.spark {
+  flex: none;
+  color: var(--text-3);
+}
+
+.spark polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.spark circle {
+  fill: var(--accent);
+}
+
+/* --- tabellen ------------------------------------------------------------ */
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--surface-1);
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.data th,
+.data td {
+  padding: 9px var(--s3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.data tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.data thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.data tbody th {
+  font-weight: 400;
+}
+
+.data .r {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.data thead button {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+}
+
+.data thead button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.data th[aria-sort='ascending'] button::after {
+  content: '▲';
+  font-size: 9px;
+}
+
+.data th[aria-sort='descending'] button::after {
+  content: '▼';
+  font-size: 9px;
+}
+
+.barcol {
+  width: 28%;
+  min-width: 90px;
+}
+
+.bar {
+  display: block;
+  height: 10px;
+  min-width: 2px;
+  background: var(--delay-2);
+  border-radius: 0 4px 4px 0;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--s5);
+}
+
+/* --- verdeling ----------------------------------------------------------- */
+
+.dist {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+  margin: var(--s3) 0 var(--s2);
+}
+
+.dist span {
+  min-width: 3px;
+  border-radius: 3px;
+}
+
+.seg-0 {
+  background: var(--delay-0);
+}
+
+.seg-1 {
+  background: var(--delay-1);
+}
+
+.seg-2 {
+  background: var(--delay-2);
+}
+
+.seg-3 {
+  background: var(--delay-3);
+}
+
+.dist-key,
+.links,
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dist-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.dist-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dist-key b {
+  color: var(--text);
+}
+
+/* --- lijngrafiek --------------------------------------------------------- */
+
+.chart-wrap {
+  overflow-x: auto;
+  padding: var(--s3);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  min-width: 540px;
+  max-width: 800px;
+  height: auto;
+}
+
+.chart .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart .axis {
+  fill: var(--text-3);
+  font: 11px var(--font);
+}
+
+.chart .line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart .pt rect {
+  fill: transparent;
+}
+
+.chart .pt line {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  opacity: 0;
+}
+
+.chart .pt circle {
+  fill: var(--accent);
+  stroke: var(--surface-1);
+  stroke-width: 2;
+  opacity: 0;
+}
+
+.chart .pt:hover line,
+.chart .pt:hover circle {
+  opacity: 1;
+}
+
+.tableview {
+  margin-top: var(--s3);
+}
+
+.tableview summary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* --- heatmap ------------------------------------------------------------- */
+
+table.heat {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 13px;
+  padding: var(--s2);
+}
+
+.heat th {
+  padding: 2px 6px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.heat td {
+  min-width: 34px;
+  padding: 5px 2px;
+  border-radius: 3px;
+  text-align: center;
+  color: var(--text);
+}
+
+.h0 {
+  background: var(--heat-0);
+}
+
+.h1 {
+  background: var(--heat-1);
+}
+
+.h2 {
+  background: var(--heat-2);
+}
+
+.h3 {
+  background: var(--heat-3);
+}
+
+.h4 {
+  background: var(--heat-4);
+}
+
+:root:not([data-theme='light']) :is(.h3, .h4) {
+  color: var(--heat-ink-hi);
+}
+
+:root[data-theme='light'] .h4 {
+  color: #fff;
+}
+
+.h-none {
+  color: var(--text-3);
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  margin-top: var(--s2);
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.key {
+  padding: 1px 8px;
+  border-radius: 3px;
+  color: var(--text);
+}
+
+/* --- kalender ------------------------------------------------------------ */
+
+.cal-months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--s4);
+}
+
+.cal-month h3 a {
+  color: var(--text);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-height: 28px;
+  border-radius: 3px;
+  color: var(--text);
+  font: 500 11px var(--mono);
+  text-decoration: none;
+}
+
+.cal.none {
+  color: var(--text-3);
+  border: 1px dashed var(--border);
+}
+
+.cal.partial {
+  outline: 1px dashed var(--text-3);
+  outline-offset: -2px;
+}
+
+a.cal:hover {
+  outline: 2px solid var(--text);
+}
+
+.d-2 {
+  background: var(--div-worse-2);
+}
+
+.d-1 {
+  background: var(--div-worse-1);
+}
+
+.d0 {
+  background: var(--div-mid);
+}
+
+.d1 {
+  background: var(--div-better-1);
+}
+
+.d2 {
+  background: var(--div-better-2);
+}
+
+:root:not([data-theme='light']) :is(.d-2, .d2) {
+  color: #0b0f14;
+}
+
+:root[data-theme='light'] :is(.d-2, .d2) {
+  color: #fff;
+}
+
+/* --- overige onderdelen -------------------------------------------------- */
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0 var(--s4);
+}
+
+.links li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+}
+
+ol.links {
+  counter-reset: stop;
+}
+
+.cards {
+  display: grid;
+  gap: var(--s3);
+}
+
+.cards .card h2 {
+  margin: 0 0 var(--s2);
+  font-size: 17px;
+}
+
+.tag.tag-severe {
+  border-color: var(--delay-2);
+  color: var(--text);
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.pager a,
+.content section > p > a:only-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.routeform {
+  display: grid;
+  gap: var(--s3);
+  max-width: 560px;
+  padding: var(--s4);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+}
+
+.routeform label,
+.filter {
+  display: grid;
+  gap: var(--s1);
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.routeform input,
+.filter input {
+  height: 44px;
+  padding: 0 var(--s3);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  font-size: 16px;
+  color: var(--text);
+}
+
+.filter {
+  max-width: 360px;
+  margin-bottom: var(--s3);
+}
+
+.btn {
+  min-height: 44px;
+  padding: 0 var(--s4);
+  background: var(--accent-strong);
+  border: 0;
+  border-radius: var(--r-control);
+  color: var(--on-accent);
+  font-weight: 500;
+}
+
+.boardbox,
+.trainbox {
+  max-width: 640px;
+  padding: var(--s3) var(--s4);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+}
+
+.prose ul,
+.prose ol {
+  max-width: 72ch;
+  padding-left: var(--s5);
+}
+
+.prose li {
+  margin-bottom: var(--s2);
+}
+
+.defs dt {
+  margin-top: var(--s3);
+  font-weight: 600;
+}
+
+.defs dd {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-2);
+}
+
+.sitefoot {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--s5) var(--s4) var(--s6);
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.sitefoot nav,
+.side-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+}
+
+.sitefoot nav a,
+.side-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-2);
+}
+
+.sitefoot p {
+  margin: var(--s2) 0 0;
+}
+
+.tip {
+  position: fixed;
+  z-index: 50;
+  max-width: 260px;
+  padding: 6px 10px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .content h1 {
+    font-size: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mainnav,
+  .page .mainnav {
+    display: flex;
+    order: 0;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+    align-self: stretch;
+  }
+
+  .mainnav a {
+    min-height: var(--topbar-h);
+  }
+
+  .page .search {
+    max-width: 280px;
+    margin-left: auto;
+  }
+
+  .page .topbar-actions {
+    margin-left: 0;
+  }
+
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .side-links {
+    display: none;
+  }
+}

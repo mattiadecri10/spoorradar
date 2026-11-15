@@ -1,0 +1,39 @@
+{% extends "site/base.html" %}
+{% import "site/_macros.html" as m %}
+{% block content %}
+<h1>{{ L('Trein', 'Train') }} {{ origin.name }} – {{ dest.name }}</h1>
+<p class="lead">{{ intro }}</p>
+{% if advice %}<p class="lead">{{ advice }}</p>{% endif %}
+<dl class="tiles">
+  <div class="tile"><dt>{{ L('Rijdt en is op tijd', 'Runs and is on time') }}</dt><dd><span class="tile-value num">{{ f.pct(total.reliability) }}</span></dd></div>
+  <div class="tile"><dt>{{ L('Op tijd, als de trein rijdt', 'On time, when it runs') }}</dt><dd><span class="tile-value num">{{ f.pct(total.p3) }}</span></dd></div>
+  <div class="tile"><dt>{{ L('Uitval', 'Cancelled') }}</dt><dd><span class="tile-value num">{{ f.pct(total.p_cancelled) }}</span></dd></div>
+  <div class="tile"><dt>{{ L('Directe treinen per dag', 'Direct trains a day') }}</dt><dd><span class="tile-value num">{{ f.num(per_day) }}</span></dd></div>
+</dl>
+{{ m.definition(L, u) }}
+<section>
+  <h2>{{ L('Per vertrekuur', 'By departure hour') }}</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">{{ L('Vertrek', 'Departure') }}</th><th scope="col" class="r">{{ L('Rijdt en op tijd', 'Runs and on time') }}</th><th scope="col" class="barcol">{{ L('Te laat of uitgevallen', 'Late or cancelled') }}</th><th scope="col" class="r">{{ L('Uitval', 'Cancelled') }}</th><th scope="col" class="r">{{ L('Treinen per dag', 'Trains a day') }}</th></tr></thead>
+    <tbody>{% for row in hours %}{% set a = row.agg %}<tr><th scope="row" class="num">{{ '%02d' % row.hour }}:00</th><td class="r num">{{ f.pct(a.reliability) }}</td>
+      <td class="barcol"><span class="bar" style="width: {{ (100 - a.reliability) | round(1) }}%" data-tip="{{ '%02d' % row.hour }}:00: {{ f.pct(100 - a.reliability) }} {{ L('te laat of uitgevallen', 'late or cancelled') }}"></span></td>
+      <td class="r num">{{ f.pct(a.p_cancelled) }}</td><td class="r num">{{ f.dec(row.per_day) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% if heat %}
+<section>
+  <h2>{{ L('Per vertrekuur en weekdag', 'By departure hour and weekday') }}</h2>
+  <p>{{ L('Het percentage geplande treinen dat reed en op tijd aankwam in', 'The percentage of scheduled trains that ran and arrived on time at') }} {{ dest.name }}.</p>
+  {{ m.heat(heat, f, L, L('Betrouwbaarheid per vertrekuur en weekdag', 'Reliability by departure hour and weekday')) }}
+</section>
+{% endif %}
+<section>
+  <h2>{{ L('Verder kijken', 'See also') }}</h2>
+  <ul class="links">
+    <li><a href="{{ u('route', dest.slug, origin.slug) }}">{{ dest.name }} – {{ origin.name }}</a> <span class="muted">{{ L('de terugweg', 'the way back') }}</span></li>
+    <li><a href="{{ u('station', origin.slug) }}">Station {{ origin.name }}</a></li>
+    <li><a href="{{ u('station', dest.slug) }}">Station {{ dest.name }}</a></li>
+  </ul>
+</section>
+<p class="note">{{ L('Alleen directe treinen, zonder overstap. Gemeten over de laatste 13 maanden.', 'Direct trains only, without changes. Measured over the last 13 months.') }}</p>
+{% endblock %}

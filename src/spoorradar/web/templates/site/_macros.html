@@ -1,0 +1,100 @@
+{% macro tiles(items) %}
+<dl class="tiles">
+  {% for item in items %}
+  <div class="tile">
+    <dt>{{ item.label }}</dt>
+    <dd><span class="tile-value num">{{ item.value }}</span>{{ item.spark }}</dd>
+    {% if item.delta %}<dd class="tile-delta" data-good="{{ 'yes' if item.delta.good else ('no' if item.delta.good is not none else 'same') }}">{{ item.delta.text }}</dd>{% endif %}
+  </div>
+  {% endfor %}
+</dl>
+{% endmacro %}
+
+{# Ranglijst als tabel; de balk toont het aandeel dat 3 minuten of meer te laat was. #}
+{% macro rank(rows, first, f, L, days=0, sortable=false, caption='') %}
+{% set ns = namespace(top=1) %}
+{% for row in rows %}{% if row.agg and row.agg.p3 is not none and 100 - row.agg.p3 > ns.top %}{% set ns.top = 100 - row.agg.p3 %}{% endif %}{% endfor %}
+<div class="table-wrap">
+<table class="data"{% if sortable %} data-sortable{% endif %}>
+  {% if caption %}<caption class="sr-only">{{ caption }}</caption>{% endif %}
+  <thead><tr>
+    <th scope="col">{{ first }}</th>
+    <th scope="col" class="r">{{ L('Op tijd', 'On time') }}</th>
+    <th scope="col" class="barcol">{{ L('3 min of meer te laat', '3 min or more late') }}</th>
+    <th scope="col" class="r">{{ L('Uitval', 'Cancelled') }}</th>
+    <th scope="col" class="r">{{ L('Aankomsten per dag', 'Arrivals per day') if days else L('Aankomsten', 'Arrivals') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for row in rows %}
+    {% set a = row.agg %}
+    <tr>
+      <th scope="row">{% if row.href %}<a href="{{ row.href }}">{{ row.label }}</a>{% else %}{{ row.label }}{% endif %}{% if row.partial %} <span class="tag">{{ L('onvolledig', 'incomplete') }}</span>{% endif %}</th>
+      {% if a and a.p3 is not none %}
+      <td class="r num" data-v="{{ a.p3 }}">{{ f.pct(a.p3) }}</td>
+      <td class="barcol"><span class="bar" style="width: {{ (100 * (100 - a.p3) / ns.top) | round(1) }}%" data-tip="{{ row.label }}: {{ f.pct(100 - a.p3) }} {{ L('te laat', 'late') }}"></span></td>
+      <td class="r num" data-v="{{ a.p_cancelled }}">{{ f.pct(a.p_cancelled) }}</td>
+      <td class="r num" data-v="{{ a.planned }}">{{ f.num(a.planned / days if days else a.planned) }}</td>
+      {% else %}<td class="r">–</td><td></td><td class="r">–</td><td class="r">–</td>{% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endmacro %}
+
+{# Heatmap: uren als rijen, weekdagen als kolommen; elke cel toont het percentage. #}
+{% macro heat(rows, f, L, what) %}
+<div class="table-wrap">
+<table class="heat">
+  <caption class="sr-only">{{ what }}</caption>
+  <thead><tr><th scope="col">{{ L('Uur', 'Hour') }}</th>{% for d in f.weekdays_short %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr><th scope="row" class="num">{{ '%02d' % row.hour }}</th>
+      {% for cell in row.cells %}
+      {% if cell.value is none %}<td class="h-none">–</td>
+      {% else %}<td class="h{{ cell.step }} num" data-tip="{{ f.weekdays[loop.index0] }} {{ '%02d' % row.hour }}:00: {{ f.pct(cell.value) }} ({{ f.num(cell.n) }} {{ L('treinen', 'trains') }})">{{ cell.value | round | int }}</td>{% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="legend-row"><span>{{ L('Aandeel op tijd', 'Share on time') }}:</span>
+  <span class="key h0">95%+</span><span class="key h1">90–95</span><span class="key h2">85–90</span><span class="key h3">75–85</span><span class="key h4">&lt;75%</span></p>
+{% endmacro %}
+
+{% macro dist(agg, f, t) %}
+{% set c = agg.classes %}
+{% if agg.realised %}
+<div class="dist" role="img" aria-label="{% for n in c %}{{ t('class.' ~ loop.index0) }} {{ f.pct(100 * n / agg.realised) }}{% if not loop.last %}, {% endif %}{% endfor %}">
+  {% for n in c %}{% if n %}<span class="seg-{{ loop.index0 }}" style="flex-grow: {{ n }}" data-tip="{{ t('class.' ~ loop.index0) }} ({{ t('class.' ~ loop.index0 ~ '.range') }}): {{ f.pct(100 * n / agg.realised) }}"></span>{% endif %}{% endfor %}
+</div>
+<ul class="dist-key">
+  {% for n in c %}<li><i class="swatch" data-cls="{{ loop.index0 }}" aria-hidden="true"></i>{{ t('class.' ~ loop.index0) }} <small>{{ t('class.' ~ loop.index0 ~ '.range') }}</small> <b class="num">{{ f.pct(100 * n / agg.realised) }}</b></li>{% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% macro calendar(months, f, L, u) %}
+<div class="cal-months">
+  {% for m in months %}
+  <section class="cal-month">
+    <h3><a href="{{ u('punctuality', m.month) }}">{{ f.month(m.month) }}</a></h3>
+    <div class="cal-grid">
+      {% for cell in m.cells %}
+      {% if cell is none %}<span></span>
+      {% elif cell.p3 is none %}<span class="cal none" title="{{ f.day(cell.date) }}">{{ cell.day }}</span>
+      {% else %}<a class="cal d{{ cell.step }}{{ ' partial' if cell.partial }}" href="{{ u('punctuality', cell.date) }}" aria-label="{{ f.day(cell.date) }}: {{ f.pct(cell.p3) }}" data-tip="{{ f.day(cell.date, weekday=true) }}: {{ f.pct(cell.p3) }} {{ L('op tijd', 'on time') }}">{{ cell.day }}</a>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+<p class="legend-row"><span>{{ L('Ten opzichte van het gemiddelde van de periode', 'Compared with the period average') }}:</span>
+  <span class="key d-2">{{ L('veel slechter', 'much worse') }}</span><span class="key d-1">{{ L('slechter', 'worse') }}</span><span class="key d0">{{ L('gemiddeld', 'average') }}</span><span class="key d1">{{ L('beter', 'better') }}</span><span class="key d2">{{ L('veel beter', 'much better') }}</span></p>
+{% endmacro %}
+
+{% macro definition(L, u) %}
+<p class="note">{{ L('Op tijd betekent: minder dan 3 minuten te laat bij aankomst. Uitval wordt apart geteld.', 'On time means: less than 3 minutes late on arrival. Cancellations are counted separately.') }} <a href="{{ u('method') }}">{{ L('Zo meten we', 'How we measure') }}</a></p>
+{% endmacro %}

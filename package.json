@@ -1,0 +1,23 @@
+{
+  "name": "spoorradar-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node frontend/build.mjs",
+    "watch": "node frontend/build.mjs --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p frontend"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.18.0"
+  },
+  "devDependencies": {
+    "@fontsource/fira-code": "^5.3.0",
+    "@fontsource/fira-sans": "^5.3.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

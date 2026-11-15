@@ -1,0 +1,18 @@
+{% extends "site/base.html" %}
+{% block content %}
+<h1>{{ L('Trajectcheck', 'Route check') }}</h1>
+<p class="lead">{{ intro }}</p>
+<form class="routeform" action="{{ u('route') }}" method="get">
+  <label>{{ L('Van', 'From') }} <input name="van" list="station-names" value="{{ van }}" required autocomplete="off"></label>
+  <label>{{ L('Naar', 'To') }} <input name="naar" list="station-names" value="{{ naar }}" required autocomplete="off"></label>
+  <button class="btn" type="submit">{{ L('Bekijk dit traject', 'Check this route') }}</button>
+  <datalist id="station-names">{% for name in names %}<option value="{{ name }}">{% endfor %}</datalist>
+  {% if error %}<p class="warn" role="alert">{{ error }}</p>{% endif %}
+</form>
+{% if top %}
+<section>
+  <h2>{{ L('Drukste directe verbindingen', 'Busiest direct connections') }}</h2>
+  <ul class="links">{% for a, b, per_day in top %}<li><a href="{{ u('route', a.slug, b.slug) }}">{{ a.name }} – {{ b.name }}</a> <span class="muted num">{{ f.num(per_day) }} {{ L('per dag', 'a day') }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

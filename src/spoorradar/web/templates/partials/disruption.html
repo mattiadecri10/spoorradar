@@ -1,0 +1,14 @@
+{% if not item %}
+<div class="t-head"><h2>{{ t('alert.title') }}</h2></div>
+<p class="t-sub">{{ t('alert.gone') }}</p>
+{% else %}
+<div class="t-head"><h2>{{ item.title }}</h2></div>
+<div class="t-chips"><span class="tag{{ ' tag-severe' if item.severe }}">{{ t('alert.severe') if item.severe else t('alert.title') }}</span></div>
+{% if item.body %}<div class="card"><p lang="nl">{{ item.body }}</p></div>{% endif %}
+{% if item.series %}<p class="muted">{{ t('alert.series') }}: {% for n in item.series %}<a class="num" href="{{ '/treinserie/' if lang == 'nl' else '/en/series/' }}{{ n }}">{{ n }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% if item.stations %}
+<h3 class="sr-only">{{ t('search.stations') }}</h3>
+<ul class="material">{% for code, name in item.stations %}<li><button type="button" class="linkish" data-station="{{ code }}">{{ name }}</button></li>{% endfor %}</ul>
+{% endif %}
+<p class="t-sub"><a href="{{ '/storingen' if lang == 'nl' else '/en/disruptions' }}">{{ t('alert.all') }}</a></p>
+{% endif %}

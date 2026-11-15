@@ -1,0 +1,67 @@
+{% if not train %}
+<div class="t-head"><h2 class="num">{{ nr }}</h2></div>
+<p class="t-sub">{{ t('train.notfound') }}</p>
+{% else %}
+{% if not bare %}<div class="t-head">
+  <span class="badge">{{ train.type or '?' }}</span>
+  <h2 class="num">{{ train.nr }}</h2>
+</div>{% endif %}
+<p class="t-sub">{{ train_type(train.type_name) }}{% if train.operator %} · {{ train.operator }}{% endif %}</p>
+<div class="t-chips">
+  {% if train.cancelled == 2 %}
+  <span class="chip" data-cls="x">{{ t('status.cancelled') }}</span>
+  {% else %}
+  <span class="chip" data-cls="{{ train.cls }}">{% if train.cls == 0 %}{{ t('status.ontime') }}{% else %}+{{ train.delay | delay_min }} min{% endif %}</span>
+  {% if train.cancelled == 1 %}<span class="tag">{{ t('status.partial') }}</span>{% endif %}
+  {% if train.active %}<span class="tag">{{ t('train.source.gps') if train.gps else t('train.source.est') }}</span>{% endif %}
+  {% endif %}
+</div>
+
+{% if train.origin and train.destination %}
+<div class="card">
+  <div class="kv"><span>{{ train.origin.name }}</span><span class="num">{{ train.origin.time | hm }}</span></div>
+  <div class="kv"><span>{{ train.destination.name }}</span>
+    <span class="num">{% if train.destination.expected and train.destination.expected != train.destination.time %}<span class="old">{{ train.destination.time | hm }}</span> {{ train.destination.expected | hm }}{% else %}{{ train.destination.time | hm }}{% endif %}</span></div>
+  <div class="progress" role="img" aria-label="{{ train.progress }}%"><i style="width: {{ train.progress }}%"></i></div>
+</div>
+{% endif %}
+
+{% if train.active and train.cancelled != 2 and (train.current or train.next) %}
+{% set s = train.current or train.next %}
+<div class="card">
+  <h3>{{ t('train.at') if train.current else t('train.next') }}</h3>
+  <div class="kv">
+    <button type="button" class="linkish big" data-station="{{ s.code }}">{{ s.name }}</button>
+    {% set planned = s.dep_planned if train.current else s.arr_planned %}
+    {% set actual = s.dep_actual if train.current else s.arr_actual %}
+    <span class="num big">{% if actual and planned and actual != planned %}<span class="old">{{ planned | hm }}</span> {{ actual | hm }}{% else %}{{ (planned or actual) | hm }}{% endif %}</span>
+  </div>
+  {% if s.platform %}<p class="muted">{{ t('train.platform') }} <span class="{{ 'changed' if s.platform_changed }}">{{ s.platform }}</span>{% if s.platform_changed %} ({{ t('train.platform.changed') }}){% endif %}</p>{% endif %}
+</div>
+{% endif %}
+
+<h3 class="sr-only">{{ t('train.route') }}</h3>
+<ol class="stoplist">
+  {% for s in train.stops %}
+  {% set planned = s.dep_planned or s.arr_planned %}
+  {% set delay = s.dep_delay if s.dep_delay is not none else s.arr_delay %}
+  <li data-phase="{{ s.phase }}">
+    <span class="st-time num">{{ planned | hm }}</span>
+    <button type="button" class="linkish st-name" data-station="{{ s.code }}">{{ s.name }}</button>
+    <span class="st-plat">{% if s.platform %}{{ t('train.platform') | lower }} <span class="{{ 'changed' if s.platform_changed }}">{{ s.platform }}</span>{% endif %}</span>
+    {% if s.cancelled %}<span class="st-meta">{{ t('status.dropped') }}</span>
+    {% elif delay is not none and delay >= 60 %}<span class="st-meta"><span class="chip" data-cls="{{ s.cls }}">+{{ delay | delay_min }} min</span></span>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+
+{% if not bare %}<p class="t-sub"><a href="{{ '/trein/' if lang == 'nl' else '/en/train/' }}{{ train.nr }}">{{ t('train.more') }}</a></p>{% endif %}
+{% if train.material %}
+<div class="card">
+  <h3>{{ t('train.material') }}</h3>
+  <ul class="material">
+    {% for u in train.material %}<li class="tag">{{ u.kind or '' }}{% if u.designation %}-{{ u.designation }}{% endif %}{% if u.number %} · {{ t('train.unit') }} <span class="num">{{ u.number }}</span>{% endif %}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endif %}

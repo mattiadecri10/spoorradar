@@ -1,0 +1,15 @@
+{% extends "site/base.html" %}
+{% block content %}
+<h1>{{ L('Treinstations en hun punctualiteit', 'Railway stations and their punctuality') }}</h1>
+<p class="lead">{{ intro }}</p>
+<label class="filter">{{ L('Filter op naam', 'Filter by name') }} <input id="table-filter" type="search" autocomplete="off" data-target="station-table"></label>
+<div class="table-wrap"><table class="data" id="station-table" data-sortable>
+  <thead><tr><th scope="col">Station</th><th scope="col" class="r">{{ L('Op tijd', 'On time') }}</th><th scope="col" class="r">{{ L('Uitval', 'Cancelled') }}</th><th scope="col" class="r">{{ L('Aankomsten per dag', 'Arrivals per day') }}</th></tr></thead>
+  <tbody>{% for row in rows %}{% set a = row.agg %}
+    <tr><th scope="row"><a href="{{ u('station', row.place.slug) }}">{{ row.place.name }}</a></th>
+    {% if a and a.p3 is not none %}<td class="r num" data-v="{{ a.p3 }}">{{ f.pct(a.p3) }}</td><td class="r num" data-v="{{ a.p_cancelled }}">{{ f.pct(a.p_cancelled) }}</td><td class="r num" data-v="{{ row.per_day }}">{{ f.num(row.per_day) }}</td>
+    {% else %}<td class="r" data-v="-1">–</td><td class="r" data-v="-1">–</td><td class="r" data-v="-1">–</td>{% endif %}</tr>{% endfor %}
+  </tbody>
+</table></div>
+<p class="note">{{ L('Cijfers over de laatste 12 maanden. Op tijd betekent: minder dan 3 minuten te laat bij aankomst.', 'Figures over the last 12 months. On time means: less than 3 minutes late on arrival.') }} <a href="{{ u('method') }}">{{ L('Zo meten we', 'How we measure') }}</a></p>
+{% endblock %}

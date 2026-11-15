@@ -1,0 +1,110 @@
+{% extends "site/base.html" %}
+{% block content %}
+<article class="prose">
+{% if lang == 'nl' %}
+<h1>Methode: zo meten we treinvertragingen</h1>
+<p class="lead">{{ site_name }} meet de vertraging van elke reizigerstrein in Nederland bij elke aankomst op een station. Een trein is op tijd als hij minder dan 3 minuten te laat aankomt. Uitval tellen we apart.</p>
+
+<h2>Definities</h2>
+<dl class="defs">
+  <dt>Op tijd</dt><dd>Een aankomst met minder dan 3 minuten vertraging. Dit is dezelfde grens die ProRail gebruikt voor de treinpunctualiteit. Daarnaast tonen we het aandeel met minder dan 5 minuten vertraging.</dd>
+  <dt>Zwaar vertraagd</dt><dd>Een aankomst met 10 minuten vertraging of meer.</dd>
+  <dt>Uitval</dt><dd>Een geplande aankomst die niet heeft plaatsgevonden, omdat de trein niet reed of de stop is vervallen. Uitval telt niet mee als vertraging en staat altijd als apart percentage vermeld.</dd>
+  <dt>Betrouwbaarheid</dt><dd>Het aantal aankomsten op tijd gedeeld door het aantal geplande aankomsten. Een uitgevallen trein telt hier dus als niet op tijd. De trajectcheck gebruikt deze maat.</dd>
+  <dt>Gemiddelde vertraging</dt><dd>De som van alle vertragingen gedeeld door het aantal gereden aankomsten. Te vroeg aankomen telt als nul.</dd>
+</dl>
+
+<h2>Wat we meten</h2>
+<ul>
+  <li>Elke stop van elke trein levert één meting op: de vertraging bij aankomst.</li>
+  <li>Het beginstation van een rit telt niet mee, want daar is geen aankomst.</li>
+  <li>Vervangende bussen tellen niet mee.</li>
+  <li>Metingen met meer dan 8 uur vertraging laten we weg; dat zijn fouten in de bron.</li>
+  <li>Bij een live gemeten rit leggen we de laatst bekende vertraging vast op het moment van aankomst.</li>
+</ul>
+
+<h2>Bronnen</h2>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th scope="col">Bron</th><th scope="col">Levert</th><th scope="col">Nauwkeurigheid</th><th scope="col">Licentie</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">NS InfoPlus via GOVI/NDOV</th><td>Live vertraging per stop, uitval, spoor en positie van alle vervoerders</td><td>Seconden</td><td>CC0</td></tr>
+    <tr><th scope="row"><a href="https://www.rijdendetreinen.nl/open-data" rel="noopener">Rijden de Treinen</a>, treinarchief</td><td>Alle ritten sinds 2019</td><td>Hele minuten</td><td>CC BY 4.0</td></tr>
+    <tr><th scope="row">OVapi GTFS</th><td>Spoortracé en stationslocaties</td><td></td><td>CC0, tracé ODbL</td></tr>
+  </tbody>
+</table></div>
+<p>Cijfers tot en met de laatst gepubliceerde maand komen uit het archief. Recentere dagen meten we zelf. Omdat het archief hele minuten geeft, betekent "minder dan 3 minuten" daar: hoogstens 2 minuten.</p>
+
+<h2>Verschil met de cijfers van NS en ProRail</h2>
+<ul>
+  <li><strong>NS</strong> publiceert reizigerspunctualiteit. Die weegt elke trein naar het aantal reizigers en gebruikt in- en uitcheckgegevens. Onze cijfers tellen elke aankomst even zwaar.</li>
+  <li><strong>ProRail</strong> meet treinpunctualiteit op een selectie van stations. Wij tellen alle stations.</li>
+  <li>Ons uitvalpercentage ligt hoger dan dat van ProRail. De oorzaak is niet vastgesteld; waarschijnlijk telt het archief ook uitval mee die vooraf was gepland, bijvoorbeeld bij werkzaamheden.</li>
+</ul>
+{% if years %}
+<h2>Jaarcijfers</h2>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th scope="col">Jaar</th><th scope="col" class="r">Minder dan 3 min</th><th scope="col" class="r">Minder dan 5 min</th><th scope="col" class="r">Uitval</th></tr></thead>
+  <tbody>{% for y, a in years %}<tr><th scope="row"><a href="{{ u('punctuality', y) }}">{{ y }}</a></th><td class="r num">{{ f.pct(a.p3) }}</td><td class="r num">{{ f.pct(a.p5) }}</td><td class="r num">{{ f.pct(a.p_cancelled) }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+
+<h2>Onvolledige dagen</h2>
+<p>Live meten werkt alleen zolang de server de feed ontvangt. Een dag waarop minder dan 95% van de minuten is ontvangen markeren we als onvolledig. Zo'n dag komt niet in de sitemap en krijgt een melding op de dagpagina.</p>
+
+<h2>Posities op de kaart</h2>
+<p>Voor treinen van NS, Arriva en Keolis gebruiken we de GPS-positie uit de feed. Voor andere treinen schatten we de positie langs het spoor tussen de vorige en de volgende stop, op basis van de actuele tijden. In het treindetail staat welke van de twee is gebruikt.</p>
+{% else %}
+<h1>Method: how we measure train delays</h1>
+<p class="lead">{{ site_name }} measures the delay of every passenger train in the Netherlands at every station arrival. A train is on time when it arrives less than 3 minutes late. Cancellations are counted separately.</p>
+
+<h2>Definitions</h2>
+<dl class="defs">
+  <dt>On time</dt><dd>An arrival less than 3 minutes late. This is the threshold ProRail uses for train punctuality. We also show the share of arrivals less than 5 minutes late.</dd>
+  <dt>Heavily delayed</dt><dd>An arrival 10 minutes late or more.</dd>
+  <dt>Cancelled</dt><dd>A scheduled arrival that did not take place, because the train did not run or the stop was dropped. A cancellation is not counted as a delay and is always reported as a separate percentage.</dd>
+  <dt>Reliability</dt><dd>Arrivals on time divided by scheduled arrivals. A cancelled train therefore counts as not on time. The route check uses this measure.</dd>
+  <dt>Average delay</dt><dd>The sum of all delays divided by the number of arrivals that took place. Arriving early counts as zero.</dd>
+</dl>
+
+<h2>What we measure</h2>
+<ul>
+  <li>Every stop of every train yields one measurement: the delay on arrival.</li>
+  <li>The first station of a journey is not counted, because there is no arrival.</li>
+  <li>Replacement buses are not counted.</li>
+  <li>Measurements above 8 hours of delay are dropped; these are errors in the source.</li>
+  <li>For a journey measured live, we record the last known delay at the moment of arrival.</li>
+</ul>
+
+<h2>Sources</h2>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th scope="col">Source</th><th scope="col">Provides</th><th scope="col">Precision</th><th scope="col">Licence</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">NS InfoPlus via GOVI/NDOV</th><td>Live delay per stop, cancellations, platform and position for all operators</td><td>Seconds</td><td>CC0</td></tr>
+    <tr><th scope="row"><a href="https://www.rijdendetreinen.nl/en/open-data" rel="noopener">Rijden de Treinen</a>, train archive</td><td>All journeys since 2019</td><td>Whole minutes</td><td>CC BY 4.0</td></tr>
+    <tr><th scope="row">OVapi GTFS</th><td>Track geometry and station locations</td><td></td><td>CC0, geometry ODbL</td></tr>
+  </tbody>
+</table></div>
+<p>Figures up to the most recently published month come from the archive. More recent days are measured by this site. Because the archive reports whole minutes, "less than 3 minutes" means 2 minutes at most there.</p>
+
+<h2>Differences from NS and ProRail figures</h2>
+<ul>
+  <li><strong>NS</strong> publishes passenger punctuality, which weights each train by its number of passengers and uses check-in and check-out data. Our figures weight every arrival equally.</li>
+  <li><strong>ProRail</strong> measures train punctuality at a selection of stations. We count all stations.</li>
+  <li>Our cancellation rate is higher than ProRail's. The cause has not been established; the archive probably also counts cancellations that were planned in advance, for example during engineering work.</li>
+</ul>
+{% if years %}
+<h2>Yearly figures</h2>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th scope="col">Year</th><th scope="col" class="r">Under 3 min</th><th scope="col" class="r">Under 5 min</th><th scope="col" class="r">Cancelled</th></tr></thead>
+  <tbody>{% for y, a in years %}<tr><th scope="row"><a href="{{ u('punctuality', y) }}">{{ y }}</a></th><td class="r num">{{ f.pct(a.p3) }}</td><td class="r num">{{ f.pct(a.p5) }}</td><td class="r num">{{ f.pct(a.p_cancelled) }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+
+<h2>Incomplete days</h2>
+<p>Live measurement only works while the server receives the feed. A day on which less than 95% of the minutes were received is marked as incomplete. Such a day is left out of the sitemap and carries a notice on its page.</p>
+
+<h2>Positions on the map</h2>
+<p>For NS, Arriva and Keolis trains we use the GPS position from the feed. For other trains we estimate the position along the track between the previous and the next stop, based on the current times. The train detail states which of the two was used.</p>
+{% endif %}
+</article>
+{% endblock %}

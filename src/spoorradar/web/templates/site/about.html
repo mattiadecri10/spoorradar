@@ -1,0 +1,46 @@
+{% extends "site/base.html" %}
+{% block content %}
+<article class="prose">
+{% if lang == 'nl' %}
+<h1>Over {{ site_name }}</h1>
+<p class="lead">{{ site_name }} toont de vertraging van alle reizigerstreinen in Nederland live op een kaart en legt die blijvend vast. De site is onofficieel en niet verbonden aan NS, ProRail of een andere vervoerder.</p>
+<h2>Wat je hier vindt</h2>
+<ul>
+  <li><a href="{{ u('map') }}">Live kaart</a>: elke trein op zijn plek, gekleurd naar vertraging.</li>
+  <li><a href="{{ u('delays') }}">Vertragingen nu</a>: hoeveel treinen op tijd rijden en welke het meest vertraagd zijn.</li>
+  <li><a href="{{ u('punctuality') }}">Punctualiteit</a>: cijfers per jaar, maand en dag{% if rng %} sinds {{ f.day(rng[0]) }}{% endif %}.</li>
+  <li><a href="{{ u('stations') }}">Stations</a>: vertrekbord en punctualiteit per station.</li>
+  <li><a href="{{ u('route') }}">Trajectcheck</a>: hoe betrouwbaar de trein is tussen twee stations, per vertrekuur en weekdag.</li>
+  <li><a href="{{ u('disruptions') }}">Storingen</a>: de actuele verstoringen.</li>
+</ul>
+<h2>Waarom deze site</h2>
+<p>De officiële cijfers verschijnen per maand of per jaar en gaan over het hele land. Wie wil weten hoe zijn eigen station of trein het doet, vindt dat daar niet. Hier staat elk station, elke treinserie en elke dag apart, met de rekenmethode erbij.</p>
+<h2>Geen advertenties, geen tracking</h2>
+<p>De site toont geen advertenties, plaatst geen cookies en laadt geen scripts van derden. Lees de <a href="{{ u('privacy') }}">privacypagina</a>.</p>
+<h2>Bronnen en licenties</h2>
+<p>De live gegevens komen uit NS InfoPlus via GOVI/NDOV. De historie komt uit het open treinarchief van <a href="https://www.rijdendetreinen.nl/open-data" rel="noopener">Rijden de Treinen</a> (CC BY 4.0). De kaart is van OpenFreeMap met gegevens van OpenStreetMap-bijdragers. De volledige uitleg staat op de pagina <a href="{{ u('method') }}">Methode</a>.</p>
+<h2>Geen reisadvies</h2>
+<p>Gebruik voor je reis de reisplanner van je vervoerder. De gegevens op deze site kunnen achterlopen of onvolledig zijn.</p>
+{% else %}
+<h1>About {{ site_name }}</h1>
+<p class="lead">{{ site_name }} shows the delay of every passenger train in the Netherlands live on a map and keeps a permanent record of it. The site is unofficial and not affiliated with NS, ProRail or any other operator.</p>
+<h2>What you will find here</h2>
+<ul>
+  <li><a href="{{ u('map') }}">Live map</a>: every train in its place, coloured by delay.</li>
+  <li><a href="{{ u('delays') }}">Delays now</a>: how many trains are on time and which are the most delayed.</li>
+  <li><a href="{{ u('punctuality') }}">Punctuality</a>: figures per year, month and day{% if rng %} since {{ f.day(rng[0]) }}{% endif %}.</li>
+  <li><a href="{{ u('stations') }}">Stations</a>: departure board and punctuality per station.</li>
+  <li><a href="{{ u('route') }}">Route check</a>: how reliable the train is between two stations, by departure hour and weekday.</li>
+  <li><a href="{{ u('disruptions') }}">Disruptions</a>: current incidents.</li>
+</ul>
+<h2>Why this site</h2>
+<p>Official figures are published per month or per year and cover the whole country. They do not tell you how your own station or train performs. Here every station, train series and day has its own page, with the calculation method alongside.</p>
+<h2>No ads, no tracking</h2>
+<p>The site shows no ads, sets no cookies and loads no third-party scripts. Read the <a href="{{ u('privacy') }}">privacy page</a>.</p>
+<h2>Sources and licences</h2>
+<p>Live data comes from NS InfoPlus via GOVI/NDOV. The history comes from the open train archive of <a href="https://www.rijdendetreinen.nl/en/open-data" rel="noopener">Rijden de Treinen</a> (CC BY 4.0). The map is by OpenFreeMap with data from OpenStreetMap contributors. The full explanation is on the <a href="{{ u('method') }}">Method</a> page.</p>
+<h2>Not travel advice</h2>
+<p>Use your operator's journey planner for your trip. The data on this site can lag behind or be incomplete.</p>
+{% endif %}
+</article>
+{% endblock %}

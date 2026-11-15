@@ -1,0 +1,23 @@
+{% extends "site/base.html" %}
+{% block content %}
+<h1>{{ L('Trein', 'Train') }} <span class="num">{{ number }}</span>{% if train %} <span class="badge">{{ train.type or '?' }}</span>{% endif %}</h1>
+{% if train %}
+<p class="lead">{{ train_type(train.type_name) }} {{ operator_name(train.operator) }}{% if train.origin and train.destination %}, {{ train.origin.name }} – {{ train.destination.name }}{% endif %}. <a href="{{ u('map') }}#trein={{ number }}">{{ L('Toon op de kaart', 'Show on the map') }}</a></p>
+<div class="trainbox" data-refresh-src="/partials/train/{{ number }}?lang={{ lang }}&amp;bare=1" data-every="30" data-links="{{ u('station') }}">
+  {% include "partials/train.html" %}
+</div>
+{% else %}
+<p class="lead">{{ t('train.notfound') }}</p>
+{% endif %}
+{% if history %}
+<section>
+  <h2>{{ L('De afgelopen dagen', 'The past days') }}</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">{{ L('Datum', 'Date') }}</th><th scope="col">{{ L('Route', 'Route') }}</th><th scope="col" class="r">{{ L('Vertraging bij aankomst', 'Delay on arrival') }}</th></tr></thead>
+    <tbody>{% for r in history %}<tr><th scope="row"><a href="{{ u('punctuality', r.date) }}">{{ f.day(r.date, weekday=true, year=false) }}</a></th><td>{{ r.origin }} – {{ r.destination }}</td>
+      <td class="r">{% if r.cancelled == 2 %}<span class="chip" data-cls="x">{{ t('status.cancelled') }}</span>{% elif r.final is none %}–{% else %}<span class="chip" data-cls="{{ r.cls }}">{% if r.cls == 0 %}{{ t('status.ontime') }}{% else %}{{ f.delay(r.final) }}{% endif %}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+<p><a href="{{ u('series', series_no) }}">{{ L('Alle cijfers van treinserie', 'All figures for train series') }} {{ series_no }}</a></p>
+{% endblock %}

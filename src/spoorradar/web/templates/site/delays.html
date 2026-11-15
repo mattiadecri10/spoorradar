@@ -1,0 +1,56 @@
+{% extends "site/base.html" %}
+{% import "site/_macros.html" as m %}
+{% block content %}
+<div data-refresh="60">
+<h1>{{ L('Treinvertragingen nu', 'Train delays right now') }}</h1>
+<p class="lead">{{ intro }}</p>
+<p class="note"><span class="live" data-state="on"><span class="live-dot" aria-hidden="true"></span>{{ L('Bijgewerkt om', 'Updated at') }} <span class="num">{{ updated }}</span></span> · <a href="{{ u('map') }}">{{ L('Bekijk de treinen op de kaart', 'See the trains on the map') }}</a></p>
+{% if total %}
+<dl class="tiles">
+  <div class="tile"><dt>{{ L('Treinen onderweg', 'Trains running') }}</dt><dd><span class="tile-value num">{{ f.num(total) }}</span></dd></div>
+  <div class="tile"><dt>{{ L('Minder dan 3 min vertraging', 'Under 3 min late') }}</dt><dd><span class="tile-value num">{{ f.pct(share, 0) }}</span></dd>
+    {% if normal and normal.p3 is not none %}<dd class="tile-delta" data-good="same">{{ L('Normaal op', 'Typical on') }} {{ weekday }} {{ L('rond', 'around') }} {{ '%02d' % hour }}:00: {{ f.pct(normal.p3, 0) }} {{ L('van de aankomsten op tijd', 'of arrivals on time') }}</dd>{% endif %}</div>
+  <div class="tile"><dt>{{ L('10 minuten of meer', '10 minutes or more') }}</dt><dd><span class="tile-value num">{{ f.num(classes[3]) }}</span></dd></div>
+  <div class="tile"><dt>{{ L('Rijden niet', 'Cancelled') }}</dt><dd><span class="tile-value num">{{ f.num(cancelled|length) }}</span></dd></div>
+</dl>
+<section>
+  <h2>{{ L('Verdeling op dit moment', 'Distribution right now') }}</h2>
+  <div class="dist" role="img" aria-label="{% for n in classes %}{{ t('class.' ~ loop.index0) }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}">
+    {% for n in classes %}{% if n %}<span class="seg-{{ loop.index0 }}" style="flex-grow: {{ n }}" data-tip="{{ t('class.' ~ loop.index0) }}: {{ n }} {{ L('treinen', 'trains') }}"></span>{% endif %}{% endfor %}
+  </div>
+  <ul class="dist-key">{% for n in classes %}<li><i class="swatch" data-cls="{{ loop.index0 }}" aria-hidden="true"></i>{{ t('class.' ~ loop.index0) }} <small>{{ t('class.' ~ loop.index0 ~ '.range') }}</small> <b class="num">{{ n }}</b></li>{% endfor %}</ul>
+</section>
+<section>
+  <h2>{{ L('Meest vertraagde treinen', 'Most delayed trains') }}</h2>
+  {% if worst %}
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">{{ L('Trein', 'Train') }}</th><th scope="col">{{ L('Route', 'Route') }}</th><th scope="col">{{ L('Volgende stop', 'Next stop') }}</th><th scope="col" class="r">{{ L('Vertraging', 'Delay') }}</th></tr></thead>
+    <tbody>{% for r in worst %}<tr>
+      <th scope="row"><span class="badge">{{ r.type or '?' }}</span> <a class="num" href="{{ u('train', r.nr) }}">{{ r.nr }}</a> <span class="muted">{{ operator_name(r.operator) }}</span></th>
+      <td>{{ r.origin }} – {{ r.destination }}</td><td>{{ r.next }}</td>
+      <td class="r"><span class="chip" data-cls="{{ r.cls }}">{{ f.delay(r.delay) }}</span></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p>{{ L('Geen enkele trein heeft op dit moment 3 minuten of meer vertraging.', 'No train is 3 minutes or more late at the moment.') }}</p>{% endif %}
+</section>
+<section>
+  <h2>{{ L('Per vervoerder', 'By operator') }}</h2>
+  <div class="table-wrap"><table class="data" data-sortable>
+    <thead><tr><th scope="col">{{ L('Vervoerder', 'Operator') }}</th><th scope="col" class="r">{{ L('Treinen', 'Trains') }}</th><th scope="col" class="r">{{ L('Minder dan 3 min', 'Under 3 min') }}</th><th scope="col" class="r">{{ L('Gem. vertraging', 'Avg delay') }}</th></tr></thead>
+    <tbody>{% for r in operators %}<tr><th scope="row">{{ operator_name(r.key) }}</th><td class="r num" data-v="{{ r.n }}">{{ r.n }}</td><td class="r num" data-v="{{ r.share }}">{{ f.pct(r.share, 0) }}</td><td class="r num" data-v="{{ r.avg }}">{{ f.dec(r.avg) }} min</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% if cancelled_rows %}
+<section>
+  <h2>{{ L('Treinen die nu niet rijden', 'Trains not running now') }}</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">{{ L('Trein', 'Train') }}</th><th scope="col">{{ L('Route', 'Route') }}</th><th scope="col" class="r">{{ L('Gepland vertrek', 'Scheduled departure') }}</th></tr></thead>
+    <tbody>{% for r in cancelled_rows %}<tr><th scope="row"><span class="badge">{{ r.type or '?' }}</span> <a class="num" href="{{ u('train', r.nr) }}">{{ r.nr }}</a> <span class="muted">{{ operator_name(r.operator) }}</span></th><td>{{ r.origin }} – {{ r.destination }}</td><td class="r num">{{ r.time | hm }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% else %}
+<p class="warn">{{ L('Er komen op dit moment geen live gegevens binnen.', 'No live data is coming in at the moment.') }}</p>
+{% endif %}
+</div>
+<p class="note">{{ L('De tellingen hierboven gaan over treinen die nu onderweg zijn. De historische cijfers gaan over aankomsten.', 'The counts above cover trains that are running now. The historical figures cover arrivals.') }} <a href="{{ u('punctuality') }}">{{ L('Punctualiteit sinds 2019', 'Punctuality since 2019') }}</a></p>
+{% endblock %}

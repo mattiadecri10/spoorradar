@@ -1,0 +1,29 @@
+{% extends "site/base.html" %}
+{% import "site/_macros.html" as m %}
+{% block content %}
+<h1>{{ L('Treinserie', 'Train series') }} {{ label }}</h1>
+<p class="lead">{{ intro }}</p>
+{% if entry %}<p><a href="{{ u('operator', operator_slug(entry.operator)) }}">{{ operator_name(entry.operator) }}</a></p>{% endif %}
+{% if tiles %}{{ m.tiles(tiles) }}{{ m.definition(L, u) }}{{ m.dist(cur, f, t) }}{% endif %}
+<section>
+  <h2>{{ L('Treinen die nu rijden', 'Trains running now') }}</h2>
+  {% if running %}
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">{{ L('Trein', 'Train') }}</th><th scope="col">{{ L('Naar', 'To') }}</th><th scope="col">{{ L('Volgende stop', 'Next stop') }}</th><th scope="col" class="r">{{ L('Vertraging', 'Delay') }}</th></tr></thead>
+    <tbody>{% for r in running %}<tr><th scope="row"><a class="num" href="{{ u('train', r.nr) }}">{{ r.nr }}</a></th><td>{{ r.destination }}</td><td>{{ r.next }}</td><td class="r"><span class="chip" data-cls="{{ r.cls }}">{% if r.cls == 0 %}{{ t('status.ontime') }}{% else %}{{ f.delay(r.delay) }}{% endif %}</span></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p>{{ L('Er rijdt op dit moment geen trein in deze serie.', 'No train in this series is running at the moment.') }}</p>{% endif %}
+</section>
+{% if chart %}
+<section>
+  <h2>{{ L('Aandeel op tijd per maand', 'Share on time per month') }}</h2>
+  <div class="chart-wrap">{{ chart }}</div>
+</section>
+{% endif %}
+{% if stops %}
+<section>
+  <h2>{{ L('Stations op deze lijn', 'Stations on this line') }}</h2>
+  <ol class="links">{% for p in stops %}<li><a href="{{ u('station', p.slug) }}">{{ p.name }}</a></li>{% endfor %}</ol>
+</section>
+{% endif %}
+{% endblock %}

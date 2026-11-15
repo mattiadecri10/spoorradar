@@ -1,0 +1,125 @@
+/* Ontwerpwaarden. Bron: design-system/spoorradar/MASTER.md. Wijzig ze op beide plekken tegelijk. */
+
+@font-face {
+  font-family: 'Fira Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../../node_modules/@fontsource/fira-sans/files/fira-sans-latin-400-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Fira Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(../../node_modules/@fontsource/fira-sans/files/fira-sans-latin-500-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Fira Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(../../node_modules/@fontsource/fira-sans/files/fira-sans-latin-600-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Fira Code';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(../../node_modules/@fontsource/fira-code/files/fira-code-latin-500-normal.woff2) format('woff2');
+}
+
+:root {
+  color-scheme: dark;
+
+  --bg: #0b0f14;
+  --surface-1: #111821;
+  --surface-2: #18212c;
+  --surface-3: #202b38;
+  --border: #26323f;
+  --text: #e8eef4;
+  --text-2: #a9b6c4;
+  --text-3: #7a8a9b;
+  --accent: #60a5fa;
+  --accent-strong: #2563eb;
+  --accent-2: #22d3ee;
+  --on-accent: #ffffff;
+
+  /* Vertragingsschaal: gevalideerd, zie MASTER.md. */
+  --delay-0: #536b85;
+  --delay-1: #b45c03;
+  --delay-2: #f68c36;
+  --delay-3: #fec7a2;
+
+  /* Heatmap (aandeel te laat, van weinig naar veel) en kalender (slechter - gemiddeld - beter). */
+  --heat-0: #18212c;
+  --heat-1: #5a3410;
+  --heat-2: #8f4a08;
+  --heat-3: #c96a10;
+  --heat-4: #f68c36;
+  --heat-ink-hi: #1a1206;
+  --div-worse-2: #f68c36;
+  --div-worse-1: #8f4a08;
+  --div-mid: #334155;
+  --div-better-1: #2f5a94;
+  --div-better-2: #60a5fa;
+
+  --font: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Fira Code', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --r-control: 6px;
+  --r-panel: 10px;
+
+  --topbar-h: 56px;
+  --sidebar-w: 360px;
+  --panel-w: 400px;
+  --shadow-float: 0 6px 24px rgb(0 0 0 / 0.35);
+  --speed: 160ms;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f6f7f9;
+  --surface-1: #ffffff;
+  --surface-2: #f1f4f8;
+  --surface-3: #e7ecf2;
+  --border: #dde3ea;
+  --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #64748b;
+  --accent: #2563eb;
+  --accent-strong: #2563eb;
+  --accent-2: #0891b2;
+
+  --delay-0: #7b95b0;
+  --delay-1: #f99549;
+  --delay-2: #c16302;
+  --delay-3: #7e3f02;
+
+  --heat-0: #eef2f6;
+  --heat-1: #fde3cc;
+  --heat-2: #f9b77f;
+  --heat-3: #e98232;
+  --heat-4: #b85c02;
+  --div-worse-2: #b85c02;
+  --div-worse-1: #f9b77f;
+  --div-mid: #cbd5e1;
+  --div-better-1: #93b4f5;
+  --div-better-2: #2563eb;
+
+  --shadow-float: 0 6px 24px rgb(15 23 42 / 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --speed: 0ms;
+  }
+}

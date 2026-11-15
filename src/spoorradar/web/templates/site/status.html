@@ -1,0 +1,32 @@
+{% extends "site/base.html" %}
+{% block content %}
+<div data-refresh="30">
+<h1>{{ L('Status van de metingen', 'Measurement status') }}</h1>
+<p class="lead">{% if healthy %}{{ L('De live feed komt binnen en wordt vastgelegd.', 'The live feed is coming in and is being recorded.') }}{% elif mode == 'live' %}{{ L('Er is de laatste twee minuten niets van de feed ontvangen.', 'Nothing has been received from the feed in the last two minutes.') }}{% elif mode == 'replay' %}{{ L('De server speelt een opname af; er wordt niet live gemeten.', 'The server is replaying a capture; nothing is measured live.') }}{% else %}{{ L('Het luisteren naar de feed staat uit.', 'Listening to the feed is switched off.') }}{% endif %}</p>
+<dl class="tiles">
+  <div class="tile"><dt>{{ L('Ritten in het geheugen', 'Journeys in memory') }}</dt><dd><span class="tile-value num">{{ f.num(in_memory) }}</span></dd></div>
+  <div class="tile"><dt>{{ L('Ritten in de database', 'Journeys in the database') }}</dt><dd><span class="tile-value num">{{ f.big(counts.services) }}</span></dd></div>
+  <div class="tile"><dt>{{ L('Leesfouten', 'Parse errors') }}</dt><dd><span class="tile-value num">{{ f.num(errors) }}</span></dd></div>
+  <div class="tile"><dt>{{ L('Open kaarten', 'Open maps') }}</dt><dd><span class="tile-value num">{{ f.num(clients) }}</span></dd></div>
+</dl>
+<section>
+  <h2>{{ L('Datastromen', 'Data streams') }}</h2>
+  {% if streams %}
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">{{ L('Stroom', 'Stream') }}</th><th scope="col" class="r">{{ L('Berichten sinds de start', 'Messages since start') }}</th><th scope="col" class="r">{{ L('Laatste bericht', 'Last message') }}</th></tr></thead>
+    <tbody>{% for s in streams %}<tr><th scope="row">{{ s.name }}</th><td class="r num">{{ f.num(s.count) }}</td><td class="r num">{{ f.num(s.age) }} s {{ L('geleden', 'ago') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p>{{ L('Nog geen berichten ontvangen sinds de start.', 'No messages received since start.') }}</p>{% endif %}
+</section>
+<section>
+  <h2>{{ L('Meetdekking van de laatste 14 dagen', 'Coverage of the last 14 days') }}</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">{{ L('Dag', 'Day') }}</th><th scope="col" class="r">{{ L('Ontvangen', 'Received') }}</th><th scope="col">{{ L('Oordeel', 'Verdict') }}</th></tr></thead>
+    <tbody>{% for d, c in days %}<tr><th scope="row">{{ f.day(d, weekday=true, year=false) }}</th>
+      {% if c is none %}<td class="r">–</td><td>{{ L('niet zelf gemeten', 'not measured by this site') }}</td>
+      {% else %}<td class="r num">{{ f.pct(100 * c, 0) }}</td><td>{{ L('volledig', 'complete') if c >= full_day else L('onvolledig', 'incomplete') }}</td>{% endif %}</tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% if rng %}<p class="note">{{ L('Cijfers beschikbaar van', 'Figures available from') }} {{ f.day(rng[0]) }} {{ L('tot en met', 'to') }} {{ f.day(rng[1]) }}.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "site/base.html" %}
+{% block content %}
+<h1>{{ L('Pagina niet gevonden', 'Page not found') }}</h1>
+<p class="lead">{% if what %}{{ L('We hebben niets gevonden voor', 'We found nothing for') }} “{{ what }}”. {% endif %}{{ L('Zoek een trein of station, of ga naar de kaart.', 'Search for a train or station, or go to the map.') }}</p>
+<p><a href="{{ u('map') }}">{{ L('Naar de live kaart', 'To the live map') }}</a> · <a href="{{ u('stations') }}">{{ L('Alle stations', 'All stations') }}</a> · <a href="{{ u('punctuality') }}">{{ L('Punctualiteit', 'Punctuality') }}</a></p>
+{% endblock %}

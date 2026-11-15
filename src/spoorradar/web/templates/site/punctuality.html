@@ -1,0 +1,114 @@
+{% extends "site/base.html" %}
+{% import "site/_macros.html" as m %}
+{% block content %}
+<h1>{% if kind == 'overview' %}{{ L('Punctualiteit van treinen in Nederland', 'Train punctuality in the Netherlands') }}{% elif kind == 'day' %}{{ L('Treinvertragingen op', 'Train delays on') }} {{ period_name }}{% else %}{{ L('Punctualiteit treinen', 'Train punctuality') }} {{ period_name }}{% endif %}</h1>
+<p class="lead">{{ intro }}</p>
+{% if incomplete %}<p class="warn">{{ L('Deze dag is onvolledig gemeten: de feed is maar een deel van de dag ontvangen', 'This day was measured incompletely: the feed was received for only part of the day') }}{% if coverage is not none %} ({{ f.pct(100 * coverage, 0) }}){% endif %}.</p>{% endif %}
+{% if kind == 'day' %}
+<p class="pager">{% if prev_day %}<a href="{{ u('punctuality', prev_day) }}" rel="prev">← {{ f.day(prev_day, year=false) }}</a>{% endif %}{% if next_day %}<a href="{{ u('punctuality', next_day) }}" rel="next">{{ f.day(next_day, year=false) }} →</a>{% endif %}</p>
+{% endif %}
+{{ m.tiles(tiles) }}
+{{ m.definition(L, u) }}
+
+<section>
+  <h2>{{ L('Verdeling van de vertraging', 'Distribution of delays') }}</h2>
+  {{ m.dist(cur, f, t) }}
+</section>
+
+{% if chart %}
+<section>
+  <h2>{% if kind == 'overview' %}{{ L('Aandeel treinen op tijd per maand sinds 2019', 'Share of trains on time per month since 2019') }}{% elif kind == 'year' %}{{ L('Per maand', 'By month') }}{% else %}{{ L('Per dag', 'By day') }}{% endif %}</h2>
+  <div class="chart-wrap">{{ chart }}</div>
+  {% if kind == 'overview' %}
+  <details class="tableview"><summary>{{ L('Toon als tabel (laatste 24 maanden)', 'Show as table (last 24 months)') }}</summary>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th scope="col">{{ L('Maand', 'Month') }}</th><th scope="col" class="r">&lt; 3 min</th><th scope="col" class="r">&lt; 5 min</th><th scope="col" class="r">{{ L('Uitval', 'Cancelled') }}</th></tr></thead>
+      <tbody>{% for ym, a in trend_table %}<tr><th scope="row"><a href="{{ u('punctuality', ym) }}">{{ f.month(ym) }}</a></th><td class="r num">{{ f.pct(a.p3) }}</td><td class="r num">{{ f.pct(a.p5) }}</td><td class="r num">{{ f.pct(a.p_cancelled) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if years %}
+<section>
+  <h2>{{ L('Per jaar', 'By year') }}</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">{{ L('Jaar', 'Year') }}</th><th scope="col" class="r">&lt; 3 min</th><th scope="col" class="r">&lt; 5 min</th><th scope="col" class="r">{{ L('Uitval', 'Cancelled') }}</th><th scope="col" class="r">{{ L('Gem. vertraging', 'Avg delay') }}</th><th scope="col" class="r">{{ L('Aankomsten', 'Arrivals') }}</th></tr></thead>
+    <tbody>{% for y, a in years %}<tr><th scope="row"><a href="{{ u('punctuality', y) }}">{{ y }}</a></th><td class="r num">{{ f.pct(a.p3) }}</td><td class="r num">{{ f.pct(a.p5) }}</td><td class="r num">{{ f.pct(a.p_cancelled) }}</td><td class="r num">{{ f.dec(a.avg_delay) }} min</td><td class="r num">{{ f.big(a.planned) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{% if calendar %}
+<section>
+  <h2>{{ L('Kalender', 'Calendar') }}</h2>
+  {{ m.calendar(calendar, f, L, u) }}
+</section>
+{% endif %}
+
+{% if table %}
+<section>
+  <h2>{% if kind == 'year' %}{{ L('Cijfers per maand', 'Figures by month') }}{% elif kind == 'month' %}{{ L('Cijfers per dag', 'Figures by day') }}{% else %}{{ L('Per uur van aankomst', 'By hour of arrival') }}{% endif %}</h2>
+  {{ m.rank(table, L('Periode', 'Period') if kind != 'day' else L('Uur', 'Hour'), f, L) }}
+</section>
+{% endif %}
+
+{% if operators %}
+<section>
+  <h2>{{ L('Per vervoerder', 'By operator') }}</h2>
+  {{ m.rank(operators, L('Vervoerder', 'Operator'), f, L, sortable=true) }}
+</section>
+{% endif %}
+
+{% if heat %}
+<section>
+  <h2>{{ L('Per uur en weekdag', 'By hour and weekday') }}</h2>
+  <p>{{ L('Het percentage treinen dat op tijd aankwam, per uur van de geplande aankomst.', 'The percentage of trains that arrived on time, by hour of scheduled arrival.') }}</p>
+  {{ m.heat(heat, f, L, L('Aandeel op tijd per uur en weekdag', 'Share on time by hour and weekday')) }}
+</section>
+{% endif %}
+
+{% if best_stations %}
+<section class="two">
+  <div>
+    <h2>{{ L('Stations met de beste punctualiteit', 'Most punctual stations') }}</h2>
+    {{ m.rank(best_stations, 'Station', f, L) }}
+  </div>
+  {% if worst_stations %}
+  <div>
+    <h2>{{ L('Stations met de meeste vertraging', 'Stations with the most delays') }}</h2>
+    {{ m.rank(worst_stations, 'Station', f, L) }}
+  </div>
+  {% endif %}
+</section>
+<p><a href="{{ u('stations') }}">{{ L('Alle stations', 'All stations') }}</a></p>
+{% endif %}
+
+{% if best_series %}
+<section class="two">
+  <div>
+    <h2>{{ L('Treinseries met de beste punctualiteit', 'Most punctual train series') }}</h2>
+    {{ m.rank(best_series, L('Treinserie', 'Train series'), f, L) }}
+  </div>
+  {% if worst_series %}
+  <div>
+    <h2>{{ L('Treinseries met de meeste vertraging', 'Train series with the most delays') }}</h2>
+    {{ m.rank(worst_series, L('Treinserie', 'Train series'), f, L) }}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if trains %}
+<section>
+  <h2>{{ L('Meest vertraagde treinen van deze dag', 'Most delayed trains of the day') }}</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">{{ L('Trein', 'Train') }}</th><th scope="col">{{ L('Route', 'Route') }}</th><th scope="col" class="r">{{ L('Grootste vertraging', 'Largest delay') }}</th></tr></thead>
+    <tbody>{% for r in trains %}<tr><th scope="row"><a class="num" href="{{ u('train', r.nr) }}">{{ r.nr }}</a> <span class="muted">{{ train_type(r.type_name) }} · {{ operator_name(r.operator or '') }}</span></th><td>{{ r.origin }} – {{ r.destination }}</td><td class="r num">{{ f.delay(r.delay) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+<p class="note">{{ L('Periode', 'Period') }}: {{ f.day(start) }}{% if end != start %} {{ L('tot en met', 'to') }} {{ f.day(end) }}{% endif %}. {{ L('Bronnen: GOVI/NDOV (live) en Rijden de Treinen (archief, CC BY 4.0).', 'Sources: GOVI/NDOV (live) and Rijden de Treinen (archive, CC BY 4.0).') }}</p>
+{% endblock %}
