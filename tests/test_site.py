@@ -228,3 +228,31 @@ def test_day_pager_skips_days_without_data(client):
     assert f"/punctualiteit/{(date.today() - timedelta(days=6)).isoformat()}" in page   # de dag vóór het gat
     assert f'href="/punctualiteit/{gap}" rel="prev"' not in page
     assert client.get(f"/punctualiteit/{gap}").status_code == 404
+
+
+def test_rate_limit_and_visit_counter(client):
+    from spoorradar.web.guard import RateLimiter, Visits, client_ip, page_kind
+
+    limiter = RateLimiter(rate=1, burst=3)
+    assert [limiter.allow("a", now=0.0) for _ in range(4)] == [True, True, True, False]
+    assert limiter.allow("a", now=2.0) and limiter.allow("b", now=0.0)        # tokens komen terug; ander adres staat los
+    assert client_ip({"fly-client-ip": "1.2.3.4"}, "10.0.0.1", trust_proxy=True) == "1.2.3.4"
+    assert client_ip({"fly-client-ip": "1.2.3.4"}, "10.0.0.1", trust_proxy=False) == "10.0.0.1"   # kop niet vertrouwd
+    assert page_kind("/") == "nl:kaart" and page_kind("/en/station/gouda") == "en:station"
+    assert page_kind("/api/v1/trains") is None and page_kind("/robots.txt") is None
+    visits = Visits()
+    visits.record("/station/gouda", "Mozilla/5.0", 0)
+    visits.record("/station/gouda", "Googlebot/2.1", 0)                       # zoekmachine telt niet
+    assert [row[1:] for row in visits.take()] == [("nl:station", 1)] and visits.take() == []
+
+    ctx = client.app_ctx
+    ctx.limiter.burst, ctx.limiter.rate = 5, 0.001
+    ctx.limiter._buckets.clear()
+    codes = [client.get("/methode", headers={"user-agent": "Mozilla/5.0"}).status_code for _ in range(7)]
+    assert codes[:5] == [200] * 5 and codes[-1] == 429
+    assert client.get("/healthz").status_code == 200                           # de gezondheidscheck valt buiten de limiet
+    ctx.limiter.burst, ctx.limiter.rate = 120, 15
+    ctx.limiter._buckets.clear()
+    ctx.store.save_visits(ctx.visits.take())
+    assert ("nl:methode", 5) in [row[1:] for row in ctx.store.visits("2000-01-01")]
+    assert "paginaweergaven" in client.get("/status").text

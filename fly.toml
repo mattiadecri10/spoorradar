@@ -16,6 +16,8 @@ primary_region = "ams"
 [env]
   SPOORRADAR_BASE_URL = "https://spoorradar.fly.dev"
   SPOORRADAR_SITE_NAME = "Spoorradar"
+  # Fly geeft het adres van de bezoeker door; nodig voor de aanvraaglimiet per bezoeker.
+  SPOORRADAR_TRUST_PROXY = "1"
 
 [mounts]
   source = "spoorradar_data"

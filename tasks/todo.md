@@ -432,3 +432,24 @@ Blijft open:
 - Geen limiet op het aantal aanvragen per bezoeker; regel dat bij hosting.
 - Dockerfile niet gebouwd, `fly.toml` niet gevalideerd, toetsenbordronde niet gedaan, structured data niet door een externe validator.
 
+### Open punten afgewerkt en vervolgplan (15-11-2026, laat)
+
+Gedaan:
+- Aanvraaglimiet per bezoeker (15 per seconde, piek 120; statische bestanden en `/healthz` vallen erbuiten). Achter een proxy leest hij het adres uit de kop, alleen als `SPOORRADAR_TRUST_PROXY=1` staat.
+- Paginaweergaven worden geteld per dag en paginasoort, zonder cookie en zonder IP-adres; zichtbaar op `/status`. Zoekmachines tellen niet mee.
+- Automatische tests op GitHub (`.github/workflows/ci.yml`): ruff, pytest, typecontrole, vitest en de bouw van de kaart-app. Nog niet gedraaid; dat gebeurt bij de eerste push.
+- Vergelijking met `trainUpdates.pb`: 20 treinen vergeleken van de 335 die in beide bronnen reden. 19 weken hoogstens 55 s af, één 86 s (trein 6671). De afspraak was hoogstens 60 s; de controlebron ververst één keer per minuut, wat zo'n uitschieter kan verklaren, maar dat is niet aangetoond.
+- Uitvalverschil met ProRail: grotendeels verklaard. Het officiële cijfer was 2,4% in 2019 en in 2020; onze cijfers zijn 2,5% en 7,9%. In een gewoon jaar komen ze dus overeen; in een jaar met een aangepaste dienstregeling tellen wij treinen mee die vooraf zijn geschrapt en het officiële cijfer niet. De methodepagina is hierop aangepast. De exacte definitie van ProRail voor 2026 heb ik niet gevonden.
+- Toetsenbordronde: alle 91 bedienbare onderdelen van de kaartpagina hebben een naam, de focusring is zichtbaar bij tabben, Enter opent het treindetail en Escape sluit het.
+- 54 Python-tests en 12 frontend-tests slagen.
+
+Blijft open:
+- Vervangende treinen met een zescijferig nummer tellen als eigen rit; oude vervoerdersnamen staan naast de huidige.
+- Dockerfile niet gebouwd, `fly.toml` niet gevalideerd, structured data niet door een externe validator.
+
+Vervolg, in deze volgorde:
+1. Vóór livegang: aanmelden bij GOVI en de voorwaarden lezen op commercieel gebruik; naam en domein kiezen; hosting kiezen en de Docker-build daar testen; back-up van de database regelen.
+2. Livegang: database op de server opbouwen met `spoorradar backfill` in plaats van 2,7 GB te uploaden; sitemap aanmelden bij Google en Bing; structured data valideren.
+3. Eerste drie maanden: bezoek per paginasoort volgen op `/status`; pas daarna kiezen voor advertenties, affiliate of een betaalde dienst.
+4. Productideeën: melding bij vertraging van je vaste trein, herinnering voor geld terug bij vertraging, openbare API en CSV, insluitbare widget voor stations, jaarlijks punctualiteitsrapport voor de pers.
+

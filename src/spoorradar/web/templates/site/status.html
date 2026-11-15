@@ -27,6 +27,22 @@
       {% else %}<td class="r num">{{ f.pct(100 * c, 0) }}</td><td>{{ L('volledig', 'complete') if c >= full_day else L('onvolledig', 'incomplete') }}</td>{% endif %}</tr>{% endfor %}</tbody>
   </table></div>
 </section>
+<section>
+  <h2>{{ L('Bezoek in de laatste 14 dagen', 'Visits over the last 14 days') }}</h2>
+  {% if visits.total %}
+  <p>{{ f.num(visits.total) }} {{ L('paginaweergaven, geteld zonder cookies en zonder adressen te bewaren. Zoekmachines tellen niet mee.', 'page views, counted without cookies and without storing addresses. Search engines are not counted.') }}</p>
+  <div class="two">
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th scope="col">{{ L('Dag', 'Day') }}</th><th scope="col" class="r">{{ L('Weergaven', 'Views') }}</th></tr></thead>
+      <tbody>{% for d, n in visits.days %}<tr><th scope="row">{{ f.day(d, weekday=true, year=false) }}</th><td class="r num">{{ f.num(n) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th scope="col">{{ L('Paginasoort', 'Page type') }}</th><th scope="col" class="r">{{ L('Weergaven', 'Views') }}</th></tr></thead>
+      <tbody>{% for page, n in visits.pages %}<tr><th scope="row">{{ page }}</th><td class="r num">{{ f.num(n) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  {% else %}<p>{{ L('Nog geen paginaweergaven geteld.', 'No page views counted yet.') }}</p>{% endif %}
+</section>
 {% if rng %}<p class="note">{{ L('Cijfers beschikbaar van', 'Figures available from') }} {{ f.day(rng[0]) }} {{ L('tot en met', 'to') }} {{ f.day(rng[1]) }}.</p>{% endif %}
 </div>
 {% endblock %}

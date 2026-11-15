@@ -866,6 +866,18 @@ def search(request: Request, lang: str, q: str = "") -> Response:
                   crumbs=[(L("Zoeken", "Search"), url(lang, "search"))], q=q, hits=hits)
 
 
+def _visits(ctx, today: date) -> dict:
+    """Paginaweergaven van de laatste 14 dagen: per dag, en per paginasoort over de hele periode."""
+    rows = ctx.store.visits((today - timedelta(days=13)).isoformat())
+    per_day: dict[str, int] = {}
+    per_page: dict[str, int] = {}
+    for day, page, n in rows:
+        per_day[day] = per_day.get(day, 0) + n
+        per_page[page] = per_page.get(page, 0) + n
+    return {"days": sorted(per_day.items(), reverse=True),
+            "pages": sorted(per_page.items(), key=lambda item: -item[1])[:15], "total": sum(per_day.values())}
+
+
 @both("status")
 def status(request: Request, lang: str) -> HTMLResponse:
     """Technische status: komt de feed binnen en hoe volledig zijn de laatste dagen gemeten?"""
@@ -886,7 +898,8 @@ def status(request: Request, lang: str) -> HTMLResponse:
                                 "Whether the live feed is coming in and how completely the last days were measured."),
                   crumbs=[("Status", url(lang, "status"))], streams=streams, days=days, mode=mode, healthy=healthy,
                   errors=feed.errors, in_memory=len(ctx.state.services), clients=ctx.hub.clients,
-                  counts=ctx.store.counts(), rng=ctx.stats.date_range(), full_day=FULL_DAY)
+                  counts=ctx.store.counts(), rng=ctx.stats.date_range(), full_day=FULL_DAY,
+                  visits=_visits(ctx, today))
 
 
 def _text_page(name: str, title: tuple[str, str], description: tuple[str, str]):

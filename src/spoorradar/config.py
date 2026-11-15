@@ -33,6 +33,7 @@ class Settings:
     ingest: bool
     replay: Path | None
     replay_speed: float
+    trust_proxy: bool = False
 
     @property
     def db_path(self) -> Path:
@@ -65,6 +66,8 @@ def load() -> Settings:
         base_url=os.environ.get("SPOORRADAR_BASE_URL", "http://127.0.0.1:8010").rstrip("/"),
         # Eén verbinding per datastroom is de fair-use-grens van de feed: zet dit uit
         # voor tests en voor een tweede lokale instantie.
+        # Alleen aanzetten achter een proxy die het adres van de bezoeker doorgeeft (Fly, Cloudflare).
+        trust_proxy=_flag("SPOORRADAR_TRUST_PROXY", False),
         ingest=_flag("SPOORRADAR_INGEST", True) and not replay,
         replay=Path(replay) if replay else None,
         replay_speed=float(os.environ.get("SPOORRADAR_REPLAY_SPEED", "1")),

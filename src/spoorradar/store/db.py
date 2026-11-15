@@ -112,6 +112,14 @@ CREATE TABLE IF NOT EXISTS route_pairs (
     PRIMARY KEY (a, b)
 ) WITHOUT ROWID;
 
+-- Paginaweergaven per dag en paginasoort (taal:soort), zonder adres of cookie.
+CREATE TABLE IF NOT EXISTS pageviews (
+    day   TEXT    NOT NULL,
+    page  TEXT    NOT NULL,
+    n     INTEGER NOT NULL,
+    PRIMARY KEY (day, page)
+) WITHOUT ROWID;
+
 -- Aandeel van de dag waarin de feed is ontvangen (alleen voor zelf gemeten dagen).
 CREATE TABLE IF NOT EXISTS day_quality (
     service_date  TEXT PRIMARY KEY,
@@ -195,6 +203,19 @@ class Store:
                 "ON CONFLICT (minute, envelope) DO UPDATE SET n = n + excluded.n",
                 rows,
             )
+
+    def save_visits(self, rows: list[tuple[str, str, int]]) -> None:
+        if not rows:
+            return
+        with self.lock, self.conn:
+            self.conn.executemany(
+                "INSERT INTO pageviews (day, page, n) VALUES (?, ?, ?) "
+                "ON CONFLICT (day, page) DO UPDATE SET n = n + excluded.n", rows)
+
+    def visits(self, since: str) -> list[tuple[str, str, int]]:
+        with self.lock:
+            return self.conn.execute("SELECT day, page, n FROM pageviews WHERE day >= ? ORDER BY day DESC, n DESC",
+                                     (since,)).fetchall()
 
     def load_recent(self, since: int) -> list[Service]:
         """Ritten die na `since` eindigen, om de live toestand na een herstart te herstellen."""

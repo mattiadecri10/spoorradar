@@ -8,13 +8,13 @@ import json
 import logging
 import secrets
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 
@@ -25,6 +25,7 @@ from ..state.live import LiveState
 from ..stats.queries import Stats
 from ..stats.rollup import build_route_pairs, rollup_recent
 from ..store.db import Store
+from .guard import RateLimiter, Visits, client_ip
 from .replay import Replay
 
 log = logging.getLogger(__name__)
@@ -87,6 +88,8 @@ class Context:
     replay: Replay
     ingest: Ingest
     hub: Hub
+    visits: Visits = field(default_factory=Visits)
+    limiter: RateLimiter = field(default_factory=RateLimiter)
     pairs_built: date | None = None
 
 
@@ -96,6 +99,7 @@ async def _recorder(ctx: Context) -> None:
         await asyncio.sleep(FLUSH_INTERVAL_S)
         try:
             await _flush(ctx)
+            await asyncio.to_thread(ctx.store.save_visits, ctx.visits.take())
             ctx.state.prune()
         except Exception:
             log.exception("wegschrijven mislukt")
@@ -206,8 +210,16 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
         request.state.nonce = secrets.token_urlsafe(16)
-        response = await call_next(request)
         path = request.url.path
+        peer = request.client.host if request.client else None
+        if not path.startswith("/static/") and path != "/healthz" and not ctx.limiter.allow(
+                client_ip(request.headers, peer, settings.trust_proxy)):
+            return PlainTextResponse("Te veel aanvragen; probeer het zo opnieuw.", status_code=429,
+                                     headers={"Retry-After": "2"})
+        response = await call_next(request)
+        if request.method == "GET" and response.status_code == 200 and response.headers.get(
+                "content-type", "").startswith("text/html"):
+            ctx.visits.record(path, request.headers.get("user-agent", ""), clock.now())
         if path.startswith(("/static/dist/", "/static/vendor/")):
             # Bestandsnamen bevatten een hash of versie, dus ze mogen onbeperkt bewaard worden.
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
