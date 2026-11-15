@@ -24,7 +24,7 @@ export function createList(
     const next = t.next ? `${T('list.next')}: ${esc(name(t.next))} · ` : '';
     return (
       `<li><button type="button" class="train-item" data-nr="${t.nr}" aria-current="${t.nr === selectedNr}">` +
-      `<span class="badge">${esc(t.type || '?')}</span>` +
+      (t.type ? `<span class="badge">${esc(t.type)}</span>` : '') +
       `<span class="nr num">${t.nr}</span>` +
       `<span class="chip" data-cls="${t.cls}">${esc(delayText(t.delay, t.cls))}</span>` +
       `<span class="route">${esc(name(t.from))} → ${esc(name(t.to))}</span>` +
@@ -36,7 +36,7 @@ export function createList(
   function cancelledRow(c: Cancelled, selectedNr: number | null): string {
     return (
       `<li><button type="button" class="train-item is-cancelled" data-nr="${c.nr}" aria-current="${c.nr === selectedNr}">` +
-      `<span class="badge">${esc(c.type || '?')}</span>` +
+      (c.type ? `<span class="badge">${esc(c.type)}</span>` : '') +
       `<span class="nr num">${c.nr}</span>` +
       `<span class="chip" data-cls="x">${esc(T('status.cancelled'))}</span>` +
       `<span class="route">${esc(name(c.from))} → ${esc(name(c.to))}</span>` +

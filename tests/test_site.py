@@ -162,7 +162,8 @@ def test_disruptions_are_listed(client):
     state.apply_disruption(DisruptionMsg(
         kind="station", ident="1-1-GD", dossier="1", publication_type="UPDATE_PUBLICATIE", ts=state.now(),
         valid_until=None, subject=None,
-        raw={"kop": "Rotterdam - Utrecht", "body": "Geen treinen <tot> 12:00.", "stationCode": "GD", "nummer": "2800",
+        core=["GD"], section=["RTD", "GD", "UT"],
+        raw={"kop": "Rotterdam - Utrecht", "body": "Geen treinen <tot> 12:00.", "stationCode": "ZL", "nummer": "2800",
              "verstoringType": "ERNSTIGE_VERSTORING"}))
     page = client.get("/storingen").text
     assert "Rotterdam - Utrecht" in page and "Geen treinen &lt;tot&gt; 12:00." in page and "/treinserie/2800" in page
@@ -194,9 +195,11 @@ def test_segments_and_disruption_partial(client):
     state = client.app_ctx.state
     state.apply_disruption(DisruptionMsg(
         kind="station", ident="7-1-GD", dossier="7", publication_type="UPDATE_PUBLICATIE", ts=state.now(),
-        valid_until=None, subject=None, raw={"kop": "Gouda - Utrecht", "body": "Minder treinen.", "stationCode": "GD"}))
+        valid_until=None, subject=None, core=["GD"], section=["GD", "UT"],
+        raw={"kop": "Gouda - Utrecht", "body": "Minder treinen.", "stationCode": "RTD"}))
     listed = state.snapshot()["dis"]
-    assert listed[0]["id"] == "7" and listed[0]["stations"] == ["GD"]
+    # De marker komt op het spoor met de beperking, niet op het station waar de melding op het bord staat.
+    assert listed[0]["id"] == "7" and listed[0]["stations"] == ["GD"] and listed[0]["section"] == ["GD", "UT"]
     partial = client.get("/partials/disruption/7?lang=en")
     assert partial.status_code == 200 and "Gouda - Utrecht" in partial.text and 'data-station="GD"' in partial.text
     assert client.get("/partials/disruption/onbekend").status_code == 404
@@ -212,3 +215,16 @@ def test_status_page_and_security_headers(client):
     assert client.get("/favicon.ico").headers["content-type"] == "image/svg+xml"
     day = (date.today() - timedelta(days=400)).isoformat()
     assert client.get(f"/api/v1/replay?date={day}").status_code == 400   # buiten de vastgelegde periode
+
+
+def test_day_pager_skips_days_without_data(client):
+    conn = sqlite3.connect(client.app_ctx.settings.db_path)
+    gap = (date.today() - timedelta(days=5)).isoformat()
+    conn.execute("DELETE FROM agg_day WHERE service_date = ?", (gap,))
+    conn.commit()
+    conn.close()
+    client.app_ctx.stats.clear_cache()
+    page = client.get(f"/punctualiteit/{(date.today() - timedelta(days=4)).isoformat()}").text
+    assert f"/punctualiteit/{(date.today() - timedelta(days=6)).isoformat()}" in page   # de dag vóór het gat
+    assert f'href="/punctualiteit/{gap}" rel="prev"' not in page
+    assert client.get(f"/punctualiteit/{gap}").status_code == 404

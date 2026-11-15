@@ -26,7 +26,7 @@
   <div class="table-wrap"><table class="data">
     <thead><tr><th scope="col">{{ L('Trein', 'Train') }}</th><th scope="col">{{ L('Route', 'Route') }}</th><th scope="col">{{ L('Volgende stop', 'Next stop') }}</th><th scope="col" class="r">{{ L('Vertraging', 'Delay') }}</th></tr></thead>
     <tbody>{% for r in worst %}<tr>
-      <th scope="row"><span class="badge">{{ r.type or '?' }}</span> <a class="num" href="{{ u('train', r.nr) }}">{{ r.nr }}</a> <span class="muted">{{ operator_name(r.operator) }}</span></th>
+      <th scope="row">{% if r.type %}<span class="badge">{{ r.type }}</span> {% endif %}<a class="num" href="{{ u('train', r.nr) }}">{{ r.nr }}</a> <span class="muted">{{ operator_name(r.operator) }}</span></th>
       <td>{{ r.origin }} – {{ r.destination }}</td><td>{{ r.next }}</td>
       <td class="r"><span class="chip" data-cls="{{ r.cls }}">{{ f.delay(r.delay) }}</span></td></tr>{% endfor %}</tbody>
   </table></div>
@@ -44,7 +44,7 @@
   <h2>{{ L('Treinen die nu niet rijden', 'Trains not running now') }}</h2>
   <div class="table-wrap"><table class="data">
     <thead><tr><th scope="col">{{ L('Trein', 'Train') }}</th><th scope="col">{{ L('Route', 'Route') }}</th><th scope="col" class="r">{{ L('Gepland vertrek', 'Scheduled departure') }}</th></tr></thead>
-    <tbody>{% for r in cancelled_rows %}<tr><th scope="row"><span class="badge">{{ r.type or '?' }}</span> <a class="num" href="{{ u('train', r.nr) }}">{{ r.nr }}</a> <span class="muted">{{ operator_name(r.operator) }}</span></th><td>{{ r.origin }} – {{ r.destination }}</td><td class="r num">{{ r.time | hm }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for r in cancelled_rows %}<tr><th scope="row">{% if r.type %}<span class="badge">{{ r.type }}</span> {% endif %}<a class="num" href="{{ u('train', r.nr) }}">{{ r.nr }}</a> <span class="muted">{{ operator_name(r.operator) }}</span></th><td>{{ r.origin }} – {{ r.destination }}</td><td class="r num">{{ r.time | hm }}</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
 {% endif %}

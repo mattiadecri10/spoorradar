@@ -102,6 +102,10 @@ def test_rd_conversion():
 def test_disruptions(msg):
     assert ip.parse_disruption(xml(msg, "stb")).kind == "station"
     assert ip.parse_disruption(xml(msg, "trb")).kind == "series"
+    station = ip.parse_disruption(xml(msg, "stb"))
+    # De wisselstoring ligt tussen Zuidhorn en Grijpskerk; het hele traject Groningen - Leeuwarden is geraakt.
+    assert station.core == ["ZH", "GK"] and station.section[1] == "GN" and station.section[-1] == "LW"
+    assert station.raw["stationCode"] == "MTH" and "MTH" not in station.section   # alleen het bord waar het op staat
 
 
 def _tracks() -> Tracks:

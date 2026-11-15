@@ -155,9 +155,12 @@ class LiveState:
             previous = self.disruptions.get(key)
             if previous is not None:
                 msg.raw = {**previous.raw, **msg.raw}
-            scope = self.disruption_scope.setdefault(key, {"stations": set(), "series": set()})
-            if msg.kind == "station" and msg.raw.get("stationCode"):
-                scope["stations"].add(msg.raw["stationCode"].upper())
+            scope = self.disruption_scope.setdefault(key, {"stations": set(), "section": [], "series": set()})
+            # Markers komen op het spoor waar de beperking ligt; is dat onbekend, dan op het hele traject.
+            scope["stations"].update(msg.core or msg.section)
+            for code in msg.section or msg.core:
+                if code not in scope["section"]:
+                    scope["section"].append(code)
             if msg.raw.get("nummer", "").isdigit():
                 scope["series"].add(int(msg.raw["nummer"]))
             self.disruptions[key] = msg
@@ -288,13 +291,14 @@ class LiveState:
         for key, msg in self.disruptions.items():
             if msg.ts is not None and msg.ts < now - max_age_s:
                 continue
-            scope = self.disruption_scope.get(key, {"stations": set(), "series": set()})
+            scope = self.disruption_scope.get(key, {"stations": set(), "section": [], "series": set()})
             raw = msg.raw
             out.append({
                 "id": key, "title": raw.get("kop") or raw.get("dossierNaam") or key, "body": raw.get("body", ""),
                 "kind": raw.get("verstoringType", ""), "severe": raw.get("verstoringType") == "ERNSTIGE_VERSTORING",
                 "since": raw.get("beginTijdstip"), "until": raw.get("tijdstip"), "ts": msg.ts or 0,
-                "stations": sorted(scope["stations"]), "series": sorted(scope["series"]),
+                "stations": sorted(scope["stations"]), "section": list(scope["section"]),
+                "series": sorted(scope["series"]),
             })
         out.sort(key=lambda item: (not item["severe"], -item["ts"]))
         return out
@@ -334,6 +338,10 @@ class LiveState:
                 gone.append(key)
         for key in gone:
             del self.services[key]
+        # Een verstoring waarvan het eindbericht is gemist, verdwijnt na zes uur zonder nieuws.
+        for key in [k for k, msg in self.disruptions.items() if msg.ts is not None and msg.ts < now - 6 * 3600]:
+            del self.disruptions[key]
+            self.disruption_scope.pop(key, None)
         for number in [n for n, fix in self.fixes.items() if fix.ts < now - 600]:
             del self.fixes[number]
         return len(gone)

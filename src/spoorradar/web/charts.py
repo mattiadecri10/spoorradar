@@ -62,7 +62,8 @@ def line_chart(points: list[tuple[str, float | None]], ticks: list[tuple[int, st
         return TOP + plot_h * (1 - (v - lo) / (hi - lo))
 
     out = [f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(label)}">']
-    lines = 5 if (hi - lo) % 5 == 0 and (hi - lo) / 5 <= 6 else 4
+    # Lijnen op veelvouden van 5 waar dat past, anders vier gelijke stappen.
+    lines = int((hi - lo) / 5) if (hi - lo) % 5 == 0 and (hi - lo) / 5 <= 6 else 4
     for n in range(lines + 1):
         value = lo + (hi - lo) * n / lines
         out.append(f'<line class="grid" x1="{LEFT}" x2="{W - RIGHT}" y1="{y(value):.1f}" y2="{y(value):.1f}"/>')

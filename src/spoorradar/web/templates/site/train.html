@@ -1,6 +1,6 @@
 {% extends "site/base.html" %}
 {% block content %}
-<h1>{{ L('Trein', 'Train') }} <span class="num">{{ number }}</span>{% if train %} <span class="badge">{{ train.type or '?' }}</span>{% endif %}</h1>
+<h1>{{ L('Trein', 'Train') }} <span class="num">{{ number }}</span>{% if train %} {% if train.type %}<span class="badge">{{ train.type }}</span>{% endif %}{% endif %}</h1>
 {% if train %}
 <p class="lead">{{ train_type(train.type_name) }} {{ operator_name(train.operator) }}{% if train.origin and train.destination %}, {{ train.origin.name }} – {{ train.destination.name }}{% endif %}. <a href="{{ u('map') }}#trein={{ number }}">{{ L('Toon op de kaart', 'Show on the map') }}</a></p>
 <div class="trainbox" data-refresh-src="/partials/train/{{ number }}?lang={{ lang }}&amp;bare=1" data-every="30" data-links="{{ u('station') }}">

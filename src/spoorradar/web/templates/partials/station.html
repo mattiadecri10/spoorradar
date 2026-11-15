@@ -21,7 +21,7 @@
         <td><span class="num">{{ r.planned | hm }}</span><br>
           {% if r.cancelled %}<span class="chip" data-cls="x">{{ t('status.cancelled') }}</span>
           {% elif r.delay and r.delay >= 60 %}<span class="chip" data-cls="{{ r.cls }}">+{{ r.delay | delay_min }}</span>{% endif %}</td>
-        <td>{{ r.end }}<br><button type="button" class="linkish" data-train="{{ r.nr }}"><span class="badge">{{ r.type or '?' }}</span> <span class="num">{{ r.nr }}</span></button> <span class="muted">{{ r.operator }}</span></td>
+        <td>{{ r.end }}<br><button type="button" class="linkish" data-train="{{ r.nr }}">{% if r.type %}<span class="badge">{{ r.type }}</span> {% endif %}<span class="num">{{ r.nr }}</span></button> <span class="muted">{{ r.operator }}</span></td>
         <td><span class="num {{ 'changed' if r.platform_changed }}">{{ r.platform or '' }}</span></td>
       </tr>
       {% endfor %}

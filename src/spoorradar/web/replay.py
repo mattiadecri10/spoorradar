@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import time
 from collections import OrderedDict
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -19,11 +20,18 @@ class Replay:
         self.tracks = tracks
         self._days: OrderedDict[str, LiveState] = OrderedDict()
         self._lock = threading.Lock()
+        self._range_cache: tuple[float, tuple[str, str, str] | None] | None = None
 
     def moment(self, day: str, minute: int) -> int:
         """Het tijdstip `minute` minuten na middernacht (Nederlandse tijd) op die dag. ValueError bij een ongeldige datum."""
         d = date.fromisoformat(day)
         return int(datetime(d.year, d.month, d.day, tzinfo=TZ).timestamp()) + max(0, min(1439, minute)) * 60
+
+    def _range(self) -> tuple[str, str, str] | None:
+        """Eerste en laatste vastgelegde dag; tien minuten onthouden, want de vraag leest de hele rittenindex."""
+        if self._range_cache is None or self._range_cache[0] < time.monotonic():
+            self._range_cache = (time.monotonic() + 600, self.store.day_range("9999-12-31"))
+        return self._range_cache[1]
 
     def state(self, day: str) -> LiveState:
         """De ritten van deze dag en de dag ervoor, want ritten lopen door na middernacht.
@@ -31,7 +39,7 @@ class Replay:
         ValueError als de dag ongeldig is of buiten de vastgelegde periode valt.
         """
         date.fromisoformat(day)
-        found = self.store.day_range("9999-12-31")
+        found = self._range()
         if found is None or not found[0] <= day <= found[1]:
             raise ValueError(day)
         with self._lock:

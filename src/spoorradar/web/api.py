@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import time
+from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
-from .views import train_route, train_view
+from .views import TZ, train_route, train_view
 
 router = APIRouter()
 
@@ -69,7 +69,7 @@ def replay(request: Request, date: str, m: int = 0) -> JSONResponse:
 @router.get("/api/v1/replay/range")
 def replay_range(request: Request) -> dict:
     ctx = _ctx(request)
-    today = time.strftime("%Y-%m-%d", time.localtime(ctx.clock.now()))
+    today = datetime.fromtimestamp(ctx.clock.now(), TZ).date().isoformat()
     found = ctx.store.day_range(today)
     return {"min": found[0] if found else None, "max": found[1] if found else None,
             "default": found[2] if found else None}

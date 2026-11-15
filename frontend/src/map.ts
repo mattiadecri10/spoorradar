@@ -125,16 +125,17 @@ export async function createMap(
       [x - HIT_PX, y - HIT_PX],
       [x + HIT_PX, y + HIT_PX],
     ];
+    // Alleen een klik op het uitroepteken zelf opent de verstoring; het station ernaast blijft aanklikbaar.
+    const alert = map.queryRenderedFeatures(event.point, { layers: ['alert'] })[0];
+    if (alert?.properties?.id) {
+      onSelect({ kind: 'alert', id: String(alert.properties.id) });
+      return;
+    }
     const hit = map.queryRenderedFeatures(box, { layers: ['train'] });
     if (hit.length > 0) {
       // De zwaarst vertraagde trein ligt bovenop; die kiezen we bij overlap.
       hit.sort((a, b) => Number(b.properties?.cls ?? 0) - Number(a.properties?.cls ?? 0));
       onSelect({ kind: 'train', nr: Number(hit[0]?.properties?.nr) });
-      return;
-    }
-    const alert = map.queryRenderedFeatures(box, { layers: ['alert'] })[0];
-    if (alert?.properties?.id) {
-      onSelect({ kind: 'alert', id: String(alert.properties.id) });
       return;
     }
     const station = map.queryRenderedFeatures(box, { layers: ['station-dot', 'route-stop'] })[0];

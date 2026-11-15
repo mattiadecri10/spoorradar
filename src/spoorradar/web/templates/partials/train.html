@@ -3,7 +3,7 @@
 <p class="t-sub">{{ t('train.notfound') }}</p>
 {% else %}
 {% if not bare %}<div class="t-head">
-  <span class="badge">{{ train.type or '?' }}</span>
+  {% if train.type %}<span class="badge">{{ train.type }}</span>{% endif %}
   <h2 class="num">{{ train.nr }}</h2>
 </div>{% endif %}
 <p class="t-sub">{{ train_type(train.type_name) }}{% if train.operator %} · {{ train.operator }}{% endif %}</p>

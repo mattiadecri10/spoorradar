@@ -7,11 +7,11 @@ import contextlib
 import json
 import logging
 import secrets
-import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
@@ -33,6 +33,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 SNAPSHOT_INTERVAL_S = 10.0
 FLUSH_INTERVAL_S = 30.0
 ROLLUP_INTERVAL_S = 300.0
+TZ = ZoneInfo("Europe/Amsterdam")
 
 
 class Hub:
@@ -86,6 +87,7 @@ class Context:
     replay: Replay
     ingest: Ingest
     hub: Hub
+    pairs_built: date | None = None
 
 
 async def _recorder(ctx: Context) -> None:
@@ -143,8 +145,12 @@ def _rollup(ctx: Context) -> None:
     now = int(ctx.clock.now())
     with ctx.store.lock:
         rollup_recent(ctx.store.conn, now)
-        if ctx.store.conn.execute("SELECT 1 FROM route_pairs LIMIT 1").fetchone() is None:
-            build_route_pairs(ctx.store.conn, time.strftime("%Y-%m-%d", time.localtime(now)))
+        today = datetime.fromtimestamp(now, TZ).date()
+        empty = ctx.store.conn.execute("SELECT 1 FROM route_pairs LIMIT 1").fetchone() is None
+        # De lijst met directe verbindingen: bij de eerste start en daarna elke maandag opnieuw.
+        if empty or (today.weekday() == 0 and ctx.pairs_built != today):
+            build_route_pairs(ctx.store.conn, today.isoformat())
+            ctx.pairs_built = today
     _prewarm(ctx)
 
 

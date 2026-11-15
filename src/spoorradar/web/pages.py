@@ -121,5 +121,5 @@ def disruption_partial(ident: str, request: Request, lang: str = "nl") -> HTMLRe
     item = next((d for d in ctx.state.disruption_list() if d["id"] == ident), None)
     if item is not None:
         names = ctx.tracks.stations
-        item = {**item, "stations": [(code, names[code].name) for code in item["stations"] if code in names]}
+        item = {**item, "stations": [(code, names[code].name) for code in item["section"] if code in names]}
     return _render("partials/disruption.html", lang, status=200 if item else 404, item=item)

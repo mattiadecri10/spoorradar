@@ -313,7 +313,22 @@ def parse_disruption(data: bytes) -> DisruptionMsg | None:
     ident = raw.get("publicatieId") or ""
     if not ident:
         return None
-    return DisruptionMsg(
+    # Waar de verstoring ligt staat onder baanvakBeperkingen. Het station waarvoor het bericht is
+    # gepubliceerd (publicatieStation) zegt alleen op welk vertrekbord de melding verschijnt.
+    core: list[str] = []
+    section: list[str] = []
+    for el in body.iter("stationCode"):
+        group = el.getparent().getparent() if el.getparent() is not None else None
+        if group is None or el.getparent().tag != "stations" or not el.text:
+            continue
+        outer = group.getparent()
+        if outer is None or outer.tag != "baanvakBeperkingen":
+            continue
+        target = core if group.tag == "beperkingen" else section if group.tag == "trajecten" else None
+        code = el.text.strip().upper()
+        if target is not None and code not in target:
+            target.append(code)
+    return DisruptionMsg(core=core, section=section,
         kind=kind, ident=ident, dossier=raw.get("dossierNummer"), publication_type=raw.get("publicatieType"),
         ts=epoch(raw.get("publicatieTijdstip")), valid_until=epoch(raw.get("publicatieGeldigheidTijdstip")),
         subject=None, raw=raw,

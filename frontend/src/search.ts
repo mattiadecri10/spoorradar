@@ -73,7 +73,7 @@ export function createSearch(
         const label = `${esc(stations.get(t.from)?.name ?? t.from)} → ${esc(stations.get(t.to)?.name ?? t.to)}`;
         options.push({
           selection: { kind: 'train', nr: t.nr },
-          html: `<span class="badge">${esc(t.type || '?')}</span><span class="num">${t.nr}</span><span class="sub">${label}</span>`,
+          html: `${t.type ? `<span class="badge">${esc(t.type)}</span>` : ''}<span class="num">${t.nr}</span><span class="sub">${label}</span>`,
         });
       }
       html += options.map((o, i) => `<li role="option" id="q-opt-${i}" aria-selected="false">${o.html}</li>`).join('');

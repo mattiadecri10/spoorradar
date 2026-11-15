@@ -59,18 +59,28 @@ def rollup_recent(conn: sqlite3.Connection, now: int) -> dict[str, int]:
 
 
 def build_route_pairs(conn: sqlite3.Connection, today: str, days: int = 7) -> int:
-    """Telt directe treinen per stationspaar over de laatste dagen met ritdetail."""
+    """Telt directe treinen per stationspaar over de laatste volledig vastgelegde dagen.
+
+    Een dag telt als volledig als hij minstens 70% van de ritten van de drukste recente dag heeft;
+    zo vertekenen dagen waarop de server maar even draaide het gemiddelde niet.
+    """
     anchor = conn.execute("SELECT MAX(service_date) FROM services WHERE service_date < ?", (today,)).fetchone()[0]
     if anchor is None:
         return 0
-    start = (date.fromisoformat(anchor) - timedelta(days=days - 1)).isoformat()
+    start = (date.fromisoformat(anchor) - timedelta(days=27)).isoformat()
+    per_day = conn.execute(
+        "SELECT service_date, COUNT(*) FROM services WHERE service_date BETWEEN ? AND ? AND is_bus = 0 "
+        "GROUP BY 1 ORDER BY 1", (start, anchor)).fetchall()
+    busiest = max(n for _, n in per_day)
+    full = [d for d, n in per_day if n >= 0.7 * busiest][-days:]
+    marks = ",".join("?" * len(full))
     with conn:
         conn.execute("DELETE FROM route_pairs")
         conn.execute(
             "INSERT INTO route_pairs SELECT d.station, s.station, COUNT(*) * 1.0 / ? "
             "FROM services v JOIN stops d ON d.service_id = v.id JOIN stops s ON s.service_id = v.id AND s.seq > d.seq "
-            "WHERE v.service_date BETWEEN ? AND ? AND v.is_bus = 0 AND v.cancelled < 2 "
+            f"WHERE v.service_date IN ({marks}) AND v.is_bus = 0 AND v.cancelled < 2 "
             "AND d.dep_planned IS NOT NULL AND s.arr_planned IS NOT NULL AND d.passing = 0 AND s.passing = 0 "
             "AND d.station != s.station GROUP BY 1, 2 HAVING COUNT(*) >= ?",
-            (days, start, anchor, MIN_TRAINS_PER_DAY * days))
+            (len(full), *full, MIN_TRAINS_PER_DAY * len(full)))
     return conn.execute("SELECT COUNT(*) FROM route_pairs").fetchone()[0]

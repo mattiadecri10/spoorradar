@@ -214,6 +214,8 @@ export function buildStyle(theme: Theme, data: MapData = {}): StyleSpecification
           'circle-color': c.land,
           'circle-stroke-color': c.text,
           'circle-stroke-width': ['match', ['get', 'severe'], 1, 2.5, 1.5],
+          // Rechtsboven het station, zodat de marker niet samenvalt met een trein die daar stilstaat.
+          'circle-translate': [11, -11],
         },
       },
       {
@@ -227,7 +229,7 @@ export function buildStyle(theme: Theme, data: MapData = {}): StyleSpecification
           'text-allow-overlap': true,
           'text-ignore-placement': true,
         },
-        paint: { 'text-color': c.text },
+        paint: { 'text-color': c.text, 'text-translate': [11, -11] },
       },
       {
         id: 'route-stop',

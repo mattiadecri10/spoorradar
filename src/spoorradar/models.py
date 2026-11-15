@@ -122,3 +122,6 @@ class DisruptionMsg:
     subject: str | None  # stationscode of treinserie
     texts: dict[str, str] = field(default_factory=dict)
     raw: dict[str, str] = field(default_factory=dict)
+    # Stations van het spoor waar de beperking ligt, en van het hele getroffen traject (in rijrichting).
+    core: list[str] = field(default_factory=list)
+    section: list[str] = field(default_factory=list)

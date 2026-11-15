@@ -174,6 +174,13 @@ class Stats:
             return dict(grid)
         return self._cached(("hourweek", start, end), 3600, build)
 
+    def neighbours(self, day: str) -> tuple[str | None, str | None]:
+        """De dichtstbijzijnde eerdere en latere dag waarvan cijfers bestaan."""
+        row = self._rows(
+            "SELECT (SELECT MAX(service_date) FROM agg_day WHERE dim = 'all' AND key = '' AND service_date < ?), "
+            "(SELECT MIN(service_date) FROM agg_day WHERE dim = 'all' AND key = '' AND service_date > ?)", (day, day))[0]
+        return row[0], row[1]
+
     def keys(self, dim: str) -> list[str]:
         return self._cached(("keys", dim), 3600, lambda: [row[0] for row in self._rows(
             "SELECT DISTINCT key FROM agg_day WHERE dim = ?", (dim,))])

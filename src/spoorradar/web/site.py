@@ -442,9 +442,7 @@ def punctuality(request: Request, lang: str, period: str | None = None) -> HTMLR
         context["trains"] = [{**row, "origin": places.name(row["origin"]), "destination": places.name(row["destination"])}
                              for row in stats.day_trains(start)]
         context["coverage"] = quality.get(start)
-        day = date.fromisoformat(start)
-        context["prev_day"] = (day - timedelta(days=1)).isoformat() if start > rng[0] else None
-        context["next_day"] = (day + timedelta(days=1)).isoformat() if start < rng[1] else None
+        context["prev_day"], context["next_day"] = stats.neighbours(start)
 
     operators = ranked({k: v for k, v in stats.ranking("operator", start, end).items() if not k.isdigit()}, operator_name,
                        lambda key: url(lang, "operator", operator_slug(key)), max(20, n_days * 5))
@@ -580,9 +578,12 @@ def station(request: Request, lang: str, slug: str) -> Response:
 
 
 def _indexed_routes(stats) -> set[tuple[str, str]]:
-    pairs = [(per_day, a, b) for a, targets in stats.route_pairs().items() for b, per_day in targets]
-    pairs.sort(reverse=True)
-    return {(a, b) for _, a, b in pairs[:INDEXED_ROUTES]}
+    """De drukste trajecten; alleen die mogen zoekmachines opnemen."""
+    def build() -> set[tuple[str, str]]:
+        pairs = [(per_day, a, b) for a, targets in stats.route_pairs().items() for b, per_day in targets]
+        pairs.sort(reverse=True)
+        return {(a, b) for _, a, b in pairs[:INDEXED_ROUTES]}
+    return stats._cached(("indexed-routes",), 3600, build)
 
 
 @both("route")
@@ -823,19 +824,12 @@ def disruptions(request: Request, lang: str) -> HTMLResponse:
     L = (lambda nl, en: nl) if lang == "nl" else (lambda nl, en: en)
     now = _now(ctx)
     items = []
-    for key, msg in ctx.state.disruptions.items():
-        if msg.ts is not None and msg.ts < now - 3 * 3600:
-            continue
-        scope = ctx.state.disruption_scope.get(key, {"stations": set(), "series": set()})
-        kind = _KINDS.get(msg.raw.get("verstoringType", ""), ("Verstoring", "Disruption"))
+    for item in ctx.state.disruption_list(now):
+        kind = _KINDS.get(item["kind"], ("Verstoring", "Disruption"))
         items.append({
-            "title": msg.raw.get("kop") or msg.raw.get("dossierNaam") or key, "body": msg.raw.get("body", ""),
-            "kind": kind[LANGS.index(lang)], "severe": msg.raw.get("verstoringType") == "ERNSTIGE_VERSTORING",
-            "since": _clock(msg.raw.get("beginTijdstip")), "until": _clock(msg.raw.get("tijdstip")),
-            "stations": sorted((places.by_code[c] for c in scope["stations"] if c in places.by_code), key=lambda p: p.name),
-            "series": sorted(scope["series"]), "ts": msg.ts or 0,
+            **item, "kind": kind[LANGS.index(lang)], "since": _clock(item["since"]), "until": _clock(item["until"]),
+"stations": [places.by_code[c] for c in item["section"] if c in places.by_code],
         })
-    items.sort(key=lambda item: (not item["severe"], -item["ts"]))
     description = L(
         f"Er {'is' if len(items) == 1 else 'zijn'} op dit moment {len(items)} "
         f"{'verstoring' if len(items) == 1 else 'verstoringen'} op het Nederlandse spoor gemeld.",

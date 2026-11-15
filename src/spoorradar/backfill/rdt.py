@@ -179,6 +179,12 @@ def load_file(conn: sqlite3.Connection, path: Path, detail_since: str | None = N
             "n_late10 = excluded.n_late10, sum_delay_min = excluded.sum_delay_min, source = excluded.source",
             ((date, dim, key, *cell) for (date, dim, key), cell in agg.cells.items()),
         )
+        dates = sorted({date for date, _, _ in agg.cells})
+        if dates:
+            # Het archief is volledig: eigen metingen en de meetdekking van deze dagen vervallen.
+            conn.execute("DELETE FROM agg_day WHERE source = 'live' AND service_date BETWEEN ? AND ?",
+                         (dates[0], dates[-1]))
+            conn.execute("DELETE FROM day_quality WHERE service_date BETWEEN ? AND ?", (dates[0], dates[-1]))
         conn.execute("INSERT OR REPLACE INTO backfill_files VALUES (?, ?, ?, ?)",
                      (path.name, agg.rows, agg.skipped, int(time.time())))
     return {"file": path.name, "rows": agg.rows, "skipped": agg.skipped, "cells": len(agg.cells),

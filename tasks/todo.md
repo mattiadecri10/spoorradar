@@ -387,3 +387,28 @@ Open punten uit eerdere fasen:
 - Oude vervoerdersnamen uit het archief staan naast de huidige in de ranglijst.
 - 1 tot en met 14 november 2026 ontbreken tot het maandarchief verschijnt.
 
+### Codereview na de eerste commit (15-11-2026)
+
+- Eerste commit gemaakt: `6a4f94f`.
+- De skill `code-review` (niveau medium, op `src/spoorradar`) gaf 10 bevindingen; alle 10 zijn opgelost:
+  - de lijst met trajecten rekende altijd met 7 dagen, ook als er minder volledige dagen waren (zou de lijst bij een volgende run bijna leegmaken); telt nu alleen volledig vastgelegde dagen en ververst elke maandag;
+  - het inlezen van het archief liet eigen metingen en de meetdekking van dezelfde dagen staan;
+  - de vorige/volgende-links op een dagpagina wezen naar dagen zonder data (404);
+  - terugkijken las bij elke stap de hele rittenindex;
+  - "vandaag" werd op twee plekken uit de tijdzone van de server afgeleid in plaats van de Nederlandse;
+  - verstoringen zonder eindbericht bleven in het geheugen;
+  - de as van de lijngrafiek had geen ronde stappen;
+  - de storingenpagina en de kaart bouwden de lijst met verstoringen elk apart op;
+  - de drukste trajecten werden bij elke aanvraag opnieuw gesorteerd.
+- 52 Python-tests en 12 frontend-tests slagen. De fixes staan nog niet in een commit.
+- De skill `security-review` vergelijkt met `origin/HEAD` en heeft dus een remote nodig; die is er niet. De handmatige beveiligingscontrole uit fase 6 blijft de enige.
+
+### Verstoringsmarkers hersteld (15-11-2026)
+
+- Melding van Mattia: een uitroepteken bij Holendrecht dat daar niet hoorde.
+- Oorzaak: de marker stond op het station waarvoor de melding is gepubliceerd. De plaats van de verstoring staat in het bericht onder `baanvakBeperkingen`: `beperkingen/stations` is het spoor met de beperking, `trajecten/stations` het hele getroffen traject.
+- Nu: markers op het spoor met de beperking, en het paneel toont het traject in rijrichting. Voor "Bodegraven - Alphen" zijn dat 2 markers (was 29 stations). Gecontroleerd met 13 echte verstoringen uit de feed en een test op het opgenomen bericht.
+- Niet gereproduceerd: het lange laden en het vraagteken na de klik. De melding kwam bij mij in 2 ms terug en de server gaf geen fouten.
+- 52 Python-tests slagen. Deze wijziging en de fixes uit de codereview zijn nog niet gecommit.
+- Vervolg na Mattia's antwoord dat het vraagteken in het paneel stond: het vraagteken was het vakje voor een onbekende treinsoort; dat vakje vervalt nu als de soort onbekend is. Een klik op het uitroepteken kon ook de trein of het station eronder openen: de marker staat nu rechtsboven het station en alleen een klik op het uitroepteken zelf opent de verstoring. In de browser gecontroleerd bij Bodegraven (marker opent de melding, het station ernaast opent het stationsbord). Het lange laden is niet gereproduceerd.
+
