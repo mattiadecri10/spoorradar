@@ -8,8 +8,8 @@ altijd zelf; daarom verbinden we opnieuw na een periode zonder berichten.
 from __future__ import annotations
 
 import asyncio
-import gzip
 import logging
+import zlib
 from collections.abc import AsyncIterator
 
 import zmq
@@ -48,7 +48,12 @@ class FeedSubscriber:
                     parts = await sock.recv_multipart()
                     backoff = 1.0
                     envelope = parts[0].decode("ascii", "replace")
-                    yield envelope, _inflate(parts[-1])
+                    try:
+                        body = _inflate(parts[-1])
+                    except ValueError:
+                        log.warning("te groot bericht op %s overgeslagen", envelope)
+                        continue
+                    yield envelope, body
             finally:
                 sock.close(0)
             self.reconnects += 1
@@ -56,10 +61,18 @@ class FeedSubscriber:
             backoff = min(backoff * 2, 30.0)
 
 
+MAX_MESSAGE_BYTES = 8 * 1024 * 1024  # een bericht is hooguit enkele honderden kB; meer is geen echt bericht
+
+
 def _inflate(payload: bytes) -> bytes:
-    if payload[:2] == b"\x1f\x8b":
-        try:
-            return gzip.decompress(payload)
-        except OSError:
-            return payload
-    return payload
+    """Pakt een gzip-bericht uit, met een bovengrens zodat een kwaadaardig bericht het geheugen niet vult."""
+    if payload[:2] != b"\x1f\x8b":
+        return payload
+    try:
+        unpacker = zlib.decompressobj(wbits=31)
+        data = unpacker.decompress(payload, MAX_MESSAGE_BYTES)
+    except zlib.error:
+        return payload
+    if unpacker.unconsumed_tail:
+        raise ValueError("bericht is uitgepakt groter dan de bovengrens")
+    return data

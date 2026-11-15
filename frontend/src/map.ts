@@ -213,10 +213,20 @@ export async function createMap(
       map.setStyle(buildStyle(next, currentData()));
     },
     focusOn(lat, lon, minZoom) {
-      const inView = map.getBounds().contains([lon, lat]);
       const zoom = Math.max(map.getZoom(), minZoom);
-      if (inView && zoom === map.getZoom()) return;
-      map.easeTo({ center: [lon, lat], zoom, duration: reducedMotion.matches ? 0 : 600 });
+      // Op een smal scherm ligt het paneel over de onderste helft: zet het punt in het zichtbare bovenste deel.
+      const narrow = window.matchMedia('(max-width: 1023px)').matches;
+      const height = container.clientHeight;
+      const at = map.project([lon, lat]);
+      const visible = narrow ? at.y > 70 && at.y < height * 0.4 && at.x > 20 && at.x < container.clientWidth - 20
+        : map.getBounds().contains([lon, lat]);
+      if (visible && zoom === map.getZoom()) return;
+      map.easeTo({
+        center: [lon, lat],
+        zoom,
+        offset: narrow ? [0, -height * 0.25] : [0, 0],
+        duration: reducedMotion.matches ? 0 : 600,
+      });
     },
     home() {
       map.fitBounds(NL_BOUNDS, { padding: 24, duration: reducedMotion.matches ? 0 : 600 });

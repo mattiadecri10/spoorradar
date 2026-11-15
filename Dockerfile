@@ -9,7 +9,7 @@ COPY src/spoorradar/web/static ./src/spoorradar/web/static
 RUN pnpm build
 
 FROM python:3.13-slim
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.11.20 /uv /usr/local/bin/uv
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy \
     SPOORRADAR_HOST=0.0.0.0 SPOORRADAR_PORT=8080 SPOORRADAR_DATA_DIR=/data

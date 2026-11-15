@@ -623,6 +623,9 @@ def route(request: Request, lang: str, a: str, b: str) -> Response:
     origin, dest = places.by_slug.get(a), places.by_slug.get(b)
     if origin is None or dest is None or origin == dest:
         return not_found(request, lang, f"{a} – {b}")
+    # Alleen bekende directe verbindingen: zo kan niemand de server voor elk denkbaar stationspaar laten rekenen.
+    if not any(code == dest.code for code, _ in ctx.stats.route_pairs().get(origin.code, [])):
+        return not_found(request, lang, f"{origin.name} – {dest.name}")
     now = _now(ctx)
     data = ctx.stats.route(origin.code, dest.code, now - DETAIL_DAYS * 86400, now)
     total: Agg = data["total"]

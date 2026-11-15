@@ -194,3 +194,15 @@ def test_newer_board_message_survives_older_journey(msg):
 
 def test_envelopes_are_distinct():
     assert len(set(config.INFOPLUS_TOPICS)) == len(config.INFOPLUS_TOPICS)
+
+
+def test_inflate_has_an_upper_bound():
+    import gzip
+
+    from spoorradar.ingest import zmq_client
+
+    assert zmq_client._inflate(gzip.compress(b"<a/>")) == b"<a/>"
+    assert zmq_client._inflate(b"<a/>") == b"<a/>"
+    bomb = gzip.compress(b"0" * (zmq_client.MAX_MESSAGE_BYTES + 1))
+    with pytest.raises(ValueError):
+        zmq_client._inflate(bomb)

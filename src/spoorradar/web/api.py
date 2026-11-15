@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from .views import TZ, train_route, train_view
 
 router = APIRouter()
+MAX_STREAM_CLIENTS = 2000
 
 
 def _ctx(request: Request):
@@ -31,6 +32,10 @@ def trains(request: Request) -> Response:
 
 @router.get("/api/v1/stream")
 async def stream(request: Request) -> StreamingResponse:
+    hub = _ctx(request).hub
+    if hub.clients >= MAX_STREAM_CLIENTS:
+        # Elke open kaart houdt een verbinding vast; boven de grens valt de kaart terug op opnieuw proberen.
+        raise HTTPException(503, "te veel open verbindingen", headers={"Retry-After": "30"})
     return StreamingResponse(
         _ctx(request).hub.stream(), media_type="text/event-stream",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},

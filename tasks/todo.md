@@ -412,3 +412,23 @@ Open punten uit eerdere fasen:
 - 52 Python-tests slagen. Deze wijziging en de fixes uit de codereview zijn nog niet gecommit.
 - Vervolg na Mattia's antwoord dat het vraagteken in het paneel stond: het vraagteken was het vakje voor een onbekende treinsoort; dat vakje vervalt nu als de soort onbekend is. Een klik op het uitroepteken kon ook de trein of het station eronder openen: de marker staat nu rechtsboven het station en alleen een klik op het uitroepteken zelf opent de verstoring. In de browser gecontroleerd bij Bodegraven (marker opent de melding, het station ernaast opent het stationsbord). Het lange laden is niet gereproduceerd.
 
+### Beveiliging en open punten (15-11-2026, avond)
+
+- Tweede commit `8a306f3`; privé-repo op GitHub: https://github.com/mattiadecri10/spoorradar.
+- De skill `security-review` bekijkt alleen wijzigingen die nog niet op `origin` staan. Na de push was dat verschil leeg, dus de skill had niets te beoordelen. In plaats daarvan is de code die invoer van buiten verwerkt met de hand doorgelopen. Aangepast:
+  - een bericht uit de feed wordt uitgepakt met een bovengrens van 8 MB; een te groot bericht wordt overgeslagen in plaats van het geheugen te vullen;
+  - de live stream weigert boven 2.000 open verbindingen (503 met Retry-After);
+  - een trajectpagina bestaat alleen voor bekende directe verbindingen (minstens 10 treinen per dag), zodat niemand de server voor elk stationspaar kan laten rekenen;
+  - de Dockerfile gebruikt een vaste versie van uv in plaats van `latest`.
+- Nagelopen en in orde bevonden: de XML-parser lost geen entiteiten op en gaat niet het netwerk op, alle tekst uit de feed wordt in templates en in de kaart-app ge-escaped, JSON in de pagina kan geen script-tag sluiten, redirects gaan alleen naar eigen adressen.
+- Mobiel: een gekozen trein of station komt nu boven het paneel te staan in plaats van eronder. Netwerkbeeld en terugkijken zijn op telefoonbreedte bekeken; de tijdbalk past.
+- Vergelijking met `trainUpdates.pb`: het script koppelt nu via het treinnummer uit de dienstregeling en gaat door tot er 20 treinen zijn. De laatste geslaagde run (met de oude koppeling) vergeleek 13 treinen met hoogstens 41 s verschil. De nieuwe versie is niet gedraaid: de bron gaf drie keer "429 Too Many Requests". Opnieuw proberen met `uv run python scripts/crosscheck.py`, hooguit eens per paar minuten.
+- 53 Python-tests en 12 frontend-tests slagen.
+
+Blijft open:
+- Het uitvalverschil met ProRail (6,3% tegen 4,0%).
+- Vervangende treinen met een zescijferig nummer tellen als eigen rit.
+- Oude vervoerdersnamen uit het archief naast de huidige.
+- Geen limiet op het aantal aanvragen per bezoeker; regel dat bij hosting.
+- Dockerfile niet gebouwd, `fly.toml` niet gevalideerd, toetsenbordronde niet gedaan, structured data niet door een externe validator.
+

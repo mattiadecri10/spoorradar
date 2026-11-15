@@ -6,16 +6,21 @@ Per trein vergelijken we de aankomstvertraging op de eerstvolgende stop.
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 import random
 import sys
 import urllib.request
+import zipfile
+from pathlib import Path
 
 from google.transit import gtfs_realtime_pb2
 
 FEED = "https://gtfs.ovapi.nl/nl/trainUpdates.pb"
 BASE = "http://127.0.0.1:8010"
 SAMPLE = 20
+GTFS = Path(__file__).resolve().parents[1] / "data" / "gtfs" / "gtfs-nl.zip"
 
 
 def fetch(url: str) -> bytes:
@@ -24,14 +29,26 @@ def fetch(url: str) -> bytes:
         return response.read()
 
 
+def train_numbers() -> dict[str, str]:
+    """trip_id -> treinnummer, uit trips.txt van de gedownloade dienstregeling (alleen treinen)."""
+    found: dict[str, str] = {}
+    with zipfile.ZipFile(GTFS) as archive, archive.open("trips.txt") as raw:
+        for row in csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8")):
+            if row["realtime_trip_id"].startswith("IFF:") and row["trip_short_name"].isdigit():
+                found[row["trip_id"]] = row["trip_short_name"]
+    return found
+
+
 def main() -> int:
     feed = gtfs_realtime_pb2.FeedMessage()
     feed.ParseFromString(fetch(FEED))
-    # trip_id heeft de vorm "datum:soort:treinnummer"; het treinnummer is het laatste deel.
+    # De controlebron noemt een rit bij het trip_id uit de dienstregeling; daar hoort het treinnummer bij.
+    numbers = train_numbers()
     reference: dict[int, dict[int, int]] = {}
     for entity in feed.entity:
         update = entity.trip_update
-        number = update.trip.trip_id.rsplit(":", 1)[-1]
+        trip_id = update.trip.trip_id
+        number = numbers.get(trip_id) or trip_id.rsplit(":", 1)[-1]
         if not number.isdigit():
             continue
         delays = {u.arrival.time: u.arrival.delay for u in update.stop_time_update if u.HasField("arrival") and u.arrival.time}
@@ -42,7 +59,11 @@ def main() -> int:
     running = [row[0] for row in snapshot["trains"] if row[0] in reference]
     random.seed(1)
     rows = []
-    for number in random.sample(running, min(SAMPLE, len(running))):
+    # Niet elke trein heeft in beide bronnen een aankomsttijd voor dezelfde stop: ga door tot er genoeg zijn.
+    random.shuffle(running)
+    for number in running:
+        if len(rows) >= SAMPLE:
+            break
         detail = json.loads(fetch(f"{BASE}/api/v1/trains/{number}"))
         stop = detail.get("next")
         if not stop or stop.get("arr_actual") is None or stop.get("arr_delay") is None:
