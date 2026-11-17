@@ -91,6 +91,8 @@ CREATE TABLE IF NOT EXISTS agg_day (
     PRIMARY KEY (service_date, dim, key)
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS agg_day_dim ON agg_day (dim, key, service_date);
+-- Voor ranglijsten over een periode: alle sleutels van één dimensie binnen een datumbereik.
+CREATE INDEX IF NOT EXISTS agg_day_period ON agg_day (dim, service_date);
 
 CREATE TABLE IF NOT EXISTS backfill_files (
     name      TEXT PRIMARY KEY,
@@ -118,6 +120,15 @@ CREATE TABLE IF NOT EXISTS pageviews (
     page  TEXT    NOT NULL,
     n     INTEGER NOT NULL,
     PRIMARY KEY (day, page)
+) WITHOUT ROWID;
+
+-- Vooraf berekend detail voor station- en trajectpagina's (JSON), bijgehouden door een achtergrondtaak.
+CREATE TABLE IF NOT EXISTS detail_cache (
+    kind   TEXT    NOT NULL,   -- station of route
+    key    TEXT    NOT NULL,   -- stationscode, of van|naar
+    built  INTEGER NOT NULL,
+    body   TEXT    NOT NULL,
+    PRIMARY KEY (kind, key)
 ) WITHOUT ROWID;
 
 -- Aandeel van de dag waarin de feed is ontvangen (alleen voor zelf gemeten dagen).
@@ -217,6 +228,16 @@ class Store:
             return self.conn.execute("SELECT day, page, n FROM pageviews WHERE day >= ? ORDER BY day DESC, n DESC",
                                      (since,)).fetchall()
 
+    def save_detail(self, kind: str, key: str, built: int, body: str) -> None:
+        with self.lock, self.conn:
+            self.conn.execute("INSERT OR REPLACE INTO detail_cache VALUES (?, ?, ?, ?)", (kind, key, built, body))
+
+    def detail_built(self) -> dict[tuple[str, str], int]:
+        """Wanneer elk vooraf berekend detail voor het laatst is gemaakt."""
+        with self.lock:
+            return {(kind, key): built for kind, key, built in
+                    self.conn.execute("SELECT kind, key, built FROM detail_cache")}
+
     def load_recent(self, since: int) -> list[Service]:
         """Ritten die na `since` eindigen, om de live toestand na een herstart te herstellen."""
         return self._load("last_arr >= ? AND source = 'live'", (since,))
@@ -229,9 +250,11 @@ class Store:
     def day_range(self, today: str) -> tuple[str, str, str] | None:
         """Eerste en laatste dag met ritten, en de laatste hele dag (die van vóór vandaag)."""
         with self.lock:
+            # Drie losse vragen: zo pakt SQLite elk uiteinde direct uit de index in plaats van alle ritten te lezen.
             row = self.conn.execute(
-                "SELECT MIN(service_date), MAX(service_date), MAX(CASE WHEN service_date < ? THEN service_date END) "
-                "FROM services WHERE service_date <= ?", (today, today)).fetchone()
+                "SELECT (SELECT MIN(service_date) FROM services WHERE service_date <= ?), "
+                "(SELECT MAX(service_date) FROM services WHERE service_date <= ?), "
+                "(SELECT MAX(service_date) FROM services WHERE service_date < ?)", (today, today, today)).fetchone()
         return (row[0], row[1], row[2] or row[1]) if row and row[0] else None
 
     def _load(self, where: str, params: tuple) -> list[Service]:

@@ -25,7 +25,7 @@ from ..state.live import LiveState
 from ..stats.queries import Stats
 from ..stats.rollup import build_route_pairs, rollup_recent
 from ..store.db import Store
-from .guard import RateLimiter, Visits, client_ip
+from .guard import HeadAsGet, RateLimiter, Visits, client_ip
 from .replay import Replay
 
 log = logging.getLogger(__name__)
@@ -143,6 +143,51 @@ def _prewarm(ctx: Context) -> None:
     ctx.stats.hour_weekday(start, rng[1])
     ctx.stats.by_period("all", "", "month")
     ctx.stats.route_pairs()
+    ctx.stats.counts()
+
+
+DETAIL_MAX_AGE = {"station": 86400, "route": 7 * 86400}
+
+
+def _stale_details(ctx: Context, stats: Stats) -> list[tuple[str, str]]:
+    """Stations en trajecten waarvan het vooraf berekende detail ontbreekt of te oud is; ontbrekende eerst."""
+    now = int(ctx.clock.now())
+    built = ctx.store.detail_built()
+    wanted = [("station", code) for code in sorted(stats.keys("station"))]
+    pairs = [(per_day, a, b) for a, targets in stats.route_pairs().items() for b, per_day in targets]
+    wanted += [("route", f"{a}|{b}") for _, a, b in sorted(pairs, reverse=True)]
+    stale = [item for item in wanted if built.get(item, 0) < now - DETAIL_MAX_AGE[item[0]]]
+    return sorted(stale, key=lambda item: item in built)
+
+
+def _build_detail(ctx: Context, stats: Stats, kind: str, key: str) -> None:
+    now = int(ctx.clock.now())
+    body = stats.compute_station(key, now) if kind == "station" else stats.compute_route(*key.split("|"), now)
+    ctx.store.save_detail(kind, key, now, json.dumps(body, separators=(",", ":")))
+
+
+async def _warmer(ctx: Context) -> None:
+    """Rekent het detail van station- en trajectpagina's vooraf uit, zodat bezoekers er niet op wachten.
+
+    Eigen leesverbinding, zodat een zware berekening de pagina's niet ophoudt.
+    """
+    await asyncio.sleep(30)
+    stats = Stats(ctx.settings.db_path)
+    try:
+        while True:
+            todo = await asyncio.to_thread(_stale_details, ctx, stats)
+            for kind, key in todo:
+                try:
+                    await asyncio.to_thread(_build_detail, ctx, stats, kind, key)
+                except Exception:
+                    log.exception("detail %s %s mislukt", kind, key)
+                await asyncio.sleep(0.2)
+            if todo:
+                log.info("detail vooraf berekend voor %d pagina's", len(todo))
+            stats.clear_cache()
+            await asyncio.sleep(600)
+    finally:
+        stats.close()
 
 
 def _rollup(ctx: Context) -> None:
@@ -191,6 +236,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
         tasks.append(asyncio.create_task(_recorder(ctx)))
         if not settings.replay:
             tasks.append(asyncio.create_task(_roller(ctx)))
+            tasks.append(asyncio.create_task(_warmer(ctx)))
         try:
             yield
         finally:
@@ -206,6 +252,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.ctx = ctx
     app.add_middleware(GZipMiddleware, minimum_size=2000)
+    app.add_middleware(HeadAsGet, skip=("/api/v1/stream",))
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
@@ -217,7 +264,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
             return PlainTextResponse("Te veel aanvragen; probeer het zo opnieuw.", status_code=429,
                                      headers={"Retry-After": "2"})
         response = await call_next(request)
-        if request.method == "GET" and response.status_code == 200 and response.headers.get(
+        if request.method == "GET" and not request.scope.get("head") and response.status_code == 200 and response.headers.get(
                 "content-type", "").startswith("text/html"):
             ctx.visits.record(path, request.headers.get("user-agent", ""), clock.now())
         if path.startswith(("/static/dist/", "/static/vendor/")):

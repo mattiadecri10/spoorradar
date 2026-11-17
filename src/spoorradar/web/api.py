@@ -113,5 +113,5 @@ def status(request: Request) -> dict:
         "seconds_since_last": {env: round(now - t, 1) for env, t in stats.last_seen.items()},
         "parse_errors": stats.errors,
         "stream_clients": ctx.hub.clients,
-        "database": ctx.store.counts(),
+        "database": ctx.stats.counts(),
     }

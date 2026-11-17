@@ -275,3 +275,35 @@ def test_train_page_has_its_own_figures(client):
     cancelled = client.get("/trein/2803").text     # deze trein viel elke dag uit
     assert "Op alle 20 dagen" in cancelled
     assert "/trein/2801</loc>" in client.get("/sitemaps/trains.xml").text
+
+
+def test_head_requests_answer_like_get_without_body(client):
+    response = client.head("/punctualiteit")
+    assert response.status_code == 200
+    assert response.content == b""
+    assert client.head("/bestaat-niet").status_code == 404
+
+
+def test_map_page_has_one_heading(client):
+    assert client.get("/").text.count("<h1") == 1
+
+
+def test_precomputed_detail_matches_direct_computation(client):
+    from spoorradar.web.app import _build_detail, _stale_details
+
+    ctx = client.app_ctx
+    now = int(ctx.clock.now())
+    direct_station = ctx.stats.station_detail("GD", now)
+    direct_route = ctx.stats.route("RTD", "UT", now)
+    stale = _stale_details(ctx, ctx.stats)
+    assert ("station", "GD") in stale and ("route", "RTD|UT") in stale
+    for kind, key in stale:
+        _build_detail(ctx, ctx.stats, kind, key)
+    assert _stale_details(ctx, ctx.stats) == []
+    ctx.stats.clear_cache()
+    assert ctx.stats._stored("station", "GD") is not None
+    assert ctx.stats.station_detail("GD", now) == direct_station
+    assert ctx.stats.route("RTD", "UT", now) == direct_route
+    assert direct_route["total"].planned > 0
+    assert client.get("/station/gouda").status_code == 200
+    assert client.get("/traject/rotterdam-centraal/utrecht-centraal").status_code == 200

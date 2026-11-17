@@ -462,3 +462,16 @@ Vervolg, in deze volgorde:
 - Kaartpagina: Lighthouse-snelheid van 83 naar 100, grootste element van 4,7 s naar 1,1 s. De oorzaak was de bronvermelding van de kaart, die pas verscheen als de kaartbibliotheek klaar was; die staat nu vast in de pagina. De kaart zelf tekent op een trage telefoon nog steeds pas na enkele seconden; lijst en tellers staan er direct.
 - 57 Python-tests en 12 frontend-tests slagen. Nog niet gecommit.
 
+
+## Controle vóór publicatie (17-11-2026)
+
+Getest: 59 pytest, 12 vitest, ruff, typecheck, build; drie crawls van samen ruim 700 pagina's uit alle sitemaps plus 450 interne links.
+
+Opgelost:
+- Dag-, maand- en jaarpagina's deden koud 4 tot 6 s: ranglijsten lazen alle rijen van een dimensie. Index `agg_day_period (dim, service_date)` toegevoegd; nu 0,01 tot 0,7 s.
+- Seriepagina's van series die het laatste jaar niet reden gaven 404 terwijl oude dagpagina's ernaar linken; ze tonen nu hun historie (noindex).
+- HEAD-verzoeken gaven 405; nu 200 zonder inhoud (`HeadAsGet`), de SSE-stream uitgezonderd.
+- Kaartpagina had geen h1; verborgen h1 toegevoegd.
+- Statuspagina en `replay/range` deden koud 3 s en hielden daarbij de schrijfvergrendeling vast; tellingen lopen nu via de leesverbinding (1 uur onthouden, vooraf gevuld) en de dagreeks komt direct uit de index.
+
+- Station- en trajectpagina's deden bij het eerste bezoek 1 tot 4 s, omdat ze 400 dagen ritdetail doorrekenden. Dat detail wordt nu vooraf berekend en opgeslagen (`detail_cache`); een achtergrondtaak (`_warmer`, eigen leesverbinding) ververst stations dagelijks en trajecten wekelijks. Stations 0,01 tot 0,3 s. De eerste vulling van ruim 10.000 trajecten duurt ongeveer anderhalf uur; tot een traject aan de beurt is rekent de pagina zoals voorheen.

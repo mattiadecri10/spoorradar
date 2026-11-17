@@ -6,11 +6,12 @@ omdat dezelfde pagina's steeds dezelfde vragen stellen.
 
 from __future__ import annotations
 
+import json
 import sqlite3
 import threading
 import time
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import astuple, dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -18,6 +19,7 @@ from zoneinfo import ZoneInfo
 from ..store.db import SCHEMA
 
 TZ = ZoneInfo("Europe/Amsterdam")
+DETAIL_DAYS = 400  # zoveel dagen ritdetail gebruiken station- en trajectpagina's
 
 _SUMS = ("SUM(n_planned), SUM(n_cancelled), SUM(n_ontime3), SUM(n_ontime5), SUM(n_late10), SUM(sum_delay_min)")
 
@@ -93,6 +95,16 @@ def local_hour(hour_epoch: int) -> tuple[int, int]:
     """Weekdag (0 = maandag) en uur in Nederlandse tijd van een uur sinds 1970."""
     moment = datetime.fromtimestamp(hour_epoch * 3600, TZ)
     return moment.weekday(), moment.hour
+
+
+def _station_view(body: dict) -> dict:
+    return {"grid": {(wd, hour): Agg.of(counts) for wd, hour, *counts in body["grid"]},
+            "series": {number: Agg.of(counts) for number, *counts in body["series"]}}
+
+
+def _route_view(body: dict) -> dict:
+    return {"grid": {(wd, hour): Agg.of(counts) for wd, hour, *counts in body["grid"]},
+            "total": Agg.of(body["total"]), "days": body["days"], "travel_min": body["travel_min"]}
 
 
 class Stats:
@@ -198,48 +210,60 @@ class Stats:
             return self._rows("SELECT MAX(service_date) FROM services WHERE service_date <= ?", (today,))[0][0]
         return self._cached(("anchor", today), 600, build)
 
-    def station_detail(self, code: str, since: int, until: int) -> dict:
+    def station_detail(self, code: str, now: int) -> dict:
         """Uur-weekdagraster en treinseries van één station, uit het ritdetail."""
-        def build():
-            rows = self._rows(
-                f"SELECT s.arr_planned / 3600, v.series, {_STOP_SUMS} FROM stops s JOIN services v ON v.id = s.service_id "
-                "WHERE s.station = ? AND s.arr_planned >= ? AND s.arr_planned < ? AND s.passing = 0 AND v.is_bus = 0 "
-                f"AND ({_CANCEL} OR s.arr_delay IS NOT NULL) GROUP BY 1, 2", (code, since, until))
-            grid: dict[tuple[int, int], Agg] = defaultdict(Agg)
-            series: dict[int, Agg] = defaultdict(Agg)
-            for hour_epoch, number, *counts in rows:
-                agg = Agg.of(counts)
-                cell = local_hour(hour_epoch)
-                grid[cell] = grid[cell] + agg
-                if number is not None:
-                    series[number] = series[number] + agg
-            return {"grid": dict(grid), "series": dict(series)}
-        return self._cached(("station", code, since // 86400), 3600, build)
+        return self._cached(("station", code), 3600, lambda: _station_view(
+            self._stored("station", code) or self.compute_station(code, now)))
 
-    def route(self, a: str, b: str, since: int, until: int) -> dict:
+    def route(self, a: str, b: str, now: int) -> dict:
         """Directe treinen van a naar b: raster per weekdag en vertrekuur, en de geplande reistijd."""
-        def build():
-            cancel = "(s.arr_cancelled = 1 OR d.dep_cancelled = 1 OR v.cancelled = 2)"
-            sums = _STOP_SUMS.replace(_CANCEL, cancel)
-            rows = self._rows(
-                f"SELECT d.dep_planned / 3600, {sums}, SUM(s.arr_planned - d.dep_planned) "
-                "FROM stops d JOIN stops s ON s.service_id = d.service_id AND s.station = ? AND s.seq > d.seq "
-                "JOIN services v ON v.id = d.service_id "
-                "WHERE d.station = ? AND d.dep_planned >= ? AND d.dep_planned < ? AND v.is_bus = 0 "
-                f"AND s.arr_planned IS NOT NULL AND ({cancel} OR s.arr_delay IS NOT NULL) GROUP BY 1",
-                (b, a, since, until))
-            grid: dict[tuple[int, int], Agg] = defaultdict(Agg)
-            total, travel, days = Agg(), 0, set()
-            for hour_epoch, *rest in rows:
-                agg = Agg.of(rest[:6])
-                cell = local_hour(hour_epoch)
-                grid[cell] = grid[cell] + agg
-                total = total + agg
-                travel += rest[6] or 0
-                days.add(hour_epoch * 3600 // 86400)
-            return {"grid": dict(grid), "total": total, "days": len(days),
-                    "travel_min": travel / total.planned / 60 if total.planned else None}
-        return self._cached(("route", a, b, since // 86400), 3600, build)
+        return self._cached(("route", a, b), 3600, lambda: _route_view(
+            self._stored("route", f"{a}|{b}") or self.compute_route(a, b, now)))
+
+    def _stored(self, kind: str, key: str) -> dict | None:
+        """Vooraf berekend detail; de achtergrondtaak in de webserver houdt dit bij."""
+        rows = self._rows("SELECT body FROM detail_cache WHERE kind = ? AND key = ?", (kind, key))
+        return json.loads(rows[0][0]) if rows else None
+
+    def compute_station(self, code: str, now: int) -> dict:
+        """Rekent het stationsdetail uit over de laatste DETAIL_DAYS dagen; kost bij grote stations seconden."""
+        rows = self._rows(
+            f"SELECT s.arr_planned / 3600, v.series, {_STOP_SUMS} FROM stops s JOIN services v ON v.id = s.service_id "
+            "WHERE s.station = ? AND s.arr_planned >= ? AND s.arr_planned < ? AND s.passing = 0 AND v.is_bus = 0 "
+            f"AND ({_CANCEL} OR s.arr_delay IS NOT NULL) GROUP BY 1, 2", (code, now - DETAIL_DAYS * 86400, now))
+        grid: dict[tuple[int, int], Agg] = defaultdict(Agg)
+        series: dict[int, Agg] = defaultdict(Agg)
+        for hour_epoch, number, *counts in rows:
+            agg = Agg.of(counts)
+            cell = local_hour(hour_epoch)
+            grid[cell] = grid[cell] + agg
+            if number is not None:
+                series[number] = series[number] + agg
+        return {"grid": [[*cell, *astuple(agg)] for cell, agg in grid.items()],
+                "series": [[number, *astuple(agg)] for number, agg in series.items()]}
+
+    def compute_route(self, a: str, b: str, now: int) -> dict:
+        """Rekent het trajectdetail uit over de laatste DETAIL_DAYS dagen."""
+        cancel = "(s.arr_cancelled = 1 OR d.dep_cancelled = 1 OR v.cancelled = 2)"
+        sums = _STOP_SUMS.replace(_CANCEL, cancel)
+        rows = self._rows(
+            f"SELECT d.dep_planned / 3600, {sums}, SUM(s.arr_planned - d.dep_planned) "
+            "FROM stops d JOIN stops s ON s.service_id = d.service_id AND s.station = ? AND s.seq > d.seq "
+            "JOIN services v ON v.id = d.service_id "
+            "WHERE d.station = ? AND d.dep_planned >= ? AND d.dep_planned < ? AND v.is_bus = 0 "
+            f"AND s.arr_planned IS NOT NULL AND ({cancel} OR s.arr_delay IS NOT NULL) GROUP BY 1",
+            (b, a, now - DETAIL_DAYS * 86400, now))
+        grid: dict[tuple[int, int], Agg] = defaultdict(Agg)
+        total, travel, days = Agg(), 0, set()
+        for hour_epoch, *rest in rows:
+            agg = Agg.of(rest[:6])
+            cell = local_hour(hour_epoch)
+            grid[cell] = grid[cell] + agg
+            total = total + agg
+            travel += rest[6] or 0
+            days.add(hour_epoch * 3600 // 86400)
+        return {"grid": [[*cell, *astuple(agg)] for cell, agg in grid.items()], "total": list(astuple(total)),
+                "days": len(days), "travel_min": travel / total.planned / 60 if total.planned else None}
 
     def route_pairs(self) -> dict[str, list[tuple[str, float]]]:
         """Per vertrekstation de rechtstreeks bereikbare stations, drukste eerst."""
@@ -325,6 +349,12 @@ class Stats:
             return [{"nr": nr, "type_name": kind, "operator": op, "origin": o, "destination": d, "delay": delay}
                     for nr, kind, op, o, d, delay in rows]
         return self._cached(("daytrains", day, limit), 600, build)
+
+    def counts(self) -> dict[str, int]:
+        """Aantal ritten en stops. Tellen over 24 miljoen rijen kost seconden, dus hooguit eens per uur."""
+        return self._cached(("counts",), 3600, lambda: {
+            "services": self._rows("SELECT COUNT(*) FROM services")[0][0],
+            "stops": self._rows("SELECT COUNT(*) FROM stops")[0][0]})
 
     def station_names(self) -> dict[str, str]:
         return self._cached(("names",), 3600, lambda: dict(self._rows("SELECT code, name FROM stations")))

@@ -26,7 +26,6 @@ from .views import board_rows, hm, train_view
 
 router = APIRouter()
 TZ = ZoneInfo("Europe/Amsterdam")
-DETAIL_DAYS = 400       # zoveel dagen ritdetail gebruiken station- en trajectpagina's
 INDEXED_ROUTES = 500    # zoveel trajecten mogen zoekmachines opnemen
 FULL_DAY = 0.95         # meetdekking waarboven een zelf gemeten dag als volledig geldt
 
@@ -530,7 +529,7 @@ def station(request: Request, lang: str, slug: str) -> Response:
         prev = stats.total("station", place.code, *_before(*window))
         national = stats.total("all", "", *window)
         months = stats.by_period("station", place.code, "month")
-    detail = stats.station_detail(place.code, now - DETAIL_DAYS * 86400, now)
+    detail = stats.station_detail(place.code, now)
     catalog = stats.series_catalog(_today(ctx).isoformat())
     series = sorted(detail["series"].items(), key=lambda item: -item[1].planned)[:12]
     routes = [(places.by_code[b], per_day) for b, per_day in stats.route_pairs().get(place.code, []) if b in places.by_code][:14]
@@ -627,7 +626,7 @@ def route(request: Request, lang: str, a: str, b: str) -> Response:
     if not any(code == dest.code for code, _ in ctx.stats.route_pairs().get(origin.code, [])):
         return not_found(request, lang, f"{origin.name} – {dest.name}")
     now = _now(ctx)
-    data = ctx.stats.route(origin.code, dest.code, now - DETAIL_DAYS * 86400, now)
+    data = ctx.stats.route(origin.code, dest.code, now)
     total: Agg = data["total"]
     if total.planned < 20:
         return not_found(request, lang, f"{origin.name} – {dest.name}")
@@ -690,10 +689,10 @@ def series(request: Request, lang: str, number: int) -> Response:
     cur = stats.total("series", str(number), *window) if window else Agg()
     catalog = stats.series_catalog(_today(ctx).isoformat())
     entry = catalog.get(number)
-    if cur.planned == 0 and entry is None:
+    months = stats.by_period("series", str(number), "month")
+    if not months and entry is None:
         return not_found(request, lang, str(number))
     prev = stats.total("series", str(number), *_before(*window)) if window else Agg()
-    months = stats.by_period("series", str(number), "month")
     label = series_label(number, catalog, places, lang)
     short = f"{number} {places.name(entry['origin'])} – {places.name(entry['destination'])}" if entry else str(number)
     if ctx.hub.version == 0:
@@ -710,6 +709,9 @@ def series(request: Request, lang: str, number: int) -> Response:
             f"dan 3 minuten vertraging aan; {f.pct(cur.p_cancelled)} van de geplande aankomsten viel uit.",
             f"Trains in series {number} arrived less than 3 minutes late at {f.pct(cur.p3)} of their stops over the last "
             f"12 months; {f.pct(cur.p_cancelled)} of scheduled arrivals were cancelled.")
+    elif months:
+        intro = L(f"Treinserie {number} reed in de laatste 12 maanden niet; de laatste cijfers zijn van {f.month(months[-1][0])}.",
+                  f"Train series {number} did not run in the last 12 months; the latest figures are from {f.month(months[-1][0])}.")
     else:
         intro = L(f"Van treinserie {number} zijn nog geen punctualiteitscijfers vastgelegd.",
                   f"No punctuality figures have been recorded for train series {number} yet.")
@@ -961,7 +963,7 @@ def status(request: Request, lang: str) -> HTMLResponse:
                                 "Whether the live feed is coming in and how completely the last days were measured."),
                   crumbs=[("Status", url(lang, "status"))], streams=streams, days=days, mode=mode, healthy=healthy,
                   errors=feed.errors, in_memory=len(ctx.state.services), clients=ctx.hub.clients,
-                  counts=ctx.store.counts(), rng=ctx.stats.date_range(), full_day=FULL_DAY,
+                  counts=ctx.stats.counts(), rng=ctx.stats.date_range(), full_day=FULL_DAY,
                   visits=_visits(ctx, today))
 
 

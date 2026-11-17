@@ -74,3 +74,23 @@ class Visits:
         rows = [(day, kind, n) for (day, kind), n in self.pending.items()]
         self.pending.clear()
         return rows
+
+
+class HeadAsGet:
+    """Beantwoordt HEAD als GET zonder inhoud; zoekmachines en uptime-controles gebruiken HEAD."""
+
+    def __init__(self, app, skip: tuple[str, ...] = ()) -> None:
+        self.app = app
+        self.skip = skip
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] != "http" or scope["method"] != "HEAD" or scope["path"] in self.skip:
+            await self.app(scope, receive, send)
+            return
+
+        async def bodiless(message) -> None:
+            if message["type"] == "http.response.body":
+                message = {**message, "body": b""}
+            await send(message)
+
+        await self.app({**scope, "method": "GET", "head": True}, receive, bodiless)
