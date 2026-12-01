@@ -275,7 +275,7 @@ def delays(request: Request, lang: str) -> HTMLResponse:
                         "trains and figures per operator.")
     return render(
         request, lang, "delays.html", name="delays", live=True,
-        title=L("Treinvertragingen nu: actueel overzicht", "Train delays right now: live overview"),
+        title=L("Actuele treinvertragingen: alle vertragingen van nu", "Train delays today: live overview"),
         description=description, crumbs=[(L("Vertragingen nu", "Delays now"), url(lang, "delays"))],
         total=total, classes=classes, share=share, cancelled=snap.get("cancelled", []), updated=now.strftime("%H:%M"),
         normal=normal, weekday=f.weekdays[now.weekday()], hour=now.hour, intro=description,
@@ -559,7 +559,7 @@ def station(request: Request, lang: str, slug: str) -> Response:
         node["geo"] = {"@type": "GeoCoordinates", "latitude": round(place.lat, 5), "longitude": round(place.lon, 5)}
     return render(
         request, lang, "station.html", name="station", parts=(place.slug,), live=True,
-        title=L(f"Station {place.name}: vertrektijden en vertragingen",
+        title=L(f"Station {place.name}: actuele vertrektijden en vertraging",
                 f"{place.name} station: departures and delays"),
         description=intro.split(". ")[0] + ".", graph=[node],
         crumbs=[(L("Stations", "Stations"), url(lang, "stations")), (place.name, url(lang, "station", place.slug))],
@@ -804,7 +804,7 @@ def operator(request: Request, lang: str, slug: str) -> Response:
                   f"No arrivals were measured for {name} over the last 12 months.")
     return render(
         request, lang, "operator.html", name="operator", parts=(slug,), noindex=not cur.planned,
-        title=L(f"{name}: punctualiteit en vertragingen", f"{name}: punctuality and delays"),
+        title=L(f"Punctualiteit {name}: stiptheid en vertragingen", f"{name} punctuality: on-time figures and delays"),
         description=intro.split(". ")[0] + ".",
         crumbs=[(L("Punctualiteit", "Punctuality"), url(lang, "punctuality")), (name, url(lang, "operator", slug))],
         op_name=name, intro=intro, cur=cur, rows=rows,
@@ -906,7 +906,8 @@ def disruptions(request: Request, lang: str) -> HTMLResponse:
     meta = description + L(" Per verstoring: de getroffen stations en treinseries en de verwachte eindtijd.",
                            " Per disruption: the affected stations and train series and the expected end time.")
     return render(request, lang, "disruptions.html", name="disruptions", live=True,
-                  title=L("Storingen op het spoor: actuele verstoringen", "Rail disruptions: current incidents"),
+                  title=L("Treinstoringen vandaag: storingen en werkzaamheden",
+                          "Train disruptions today: incidents and works"),
                   description=meta, crumbs=[(L("Storingen", "Disruptions"), url(lang, "disruptions"))],
                   items=items, intro=description, updated=datetime.fromtimestamp(now, TZ).strftime("%H:%M"))
 

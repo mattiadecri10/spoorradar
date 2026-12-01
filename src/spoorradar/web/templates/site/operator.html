@@ -1,7 +1,7 @@
 {% extends "site/base.html" %}
 {% import "site/_macros.html" as m %}
 {% block content %}
-<h1>{{ op_name }}: {{ L('punctualiteit en vertragingen', 'punctuality and delays') }}</h1>
+<h1>{{ L('Punctualiteit ' ~ op_name ~ ': stiptheid en vertragingen', op_name ~ ' punctuality: on-time figures and delays') }}</h1>
 <p class="lead">{{ intro }}</p>
 {% if tiles %}{{ m.tiles(tiles) }}{{ m.definition(L, u) }}{{ m.dist(cur, f, t) }}{% endif %}
 {% if chart %}

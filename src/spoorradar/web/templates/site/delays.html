@@ -2,7 +2,7 @@
 {% import "site/_macros.html" as m %}
 {% block content %}
 <div data-refresh="60">
-<h1>{{ L('Treinvertragingen nu', 'Train delays right now') }}</h1>
+<h1>{{ L('Actuele treinvertragingen', 'Train delays right now') }}</h1>
 <p class="lead">{{ intro }}</p>
 <p class="note"><span class="live" data-state="on"><span class="live-dot" aria-hidden="true"></span>{{ L('Bijgewerkt om', 'Updated at') }} <span class="num">{{ updated }}</span></span> · <a href="{{ u('map') }}">{{ L('Bekijk de treinen op de kaart', 'See the trains on the map') }}</a></p>
 {% if total %}

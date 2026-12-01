@@ -5,10 +5,13 @@ from __future__ import annotations
 LANGS = ("nl", "en")
 
 TEXTS: dict[str, dict[str, str]] = {
-    "site.tagline": {"nl": "Live treinvertragingen in Nederland", "en": "Live train delays in the Netherlands"},
+    "site.tagline": {"nl": "Treinvertragingen vandaag: live treinen op de kaart",
+                     "en": "Train delays in the Netherlands today: live train map"},
     "site.description": {
-        "nl": "Alle reizigerstreinen in Nederland live op de kaart, met de actuele vertraging per trein en per station.",
-        "en": "Every passenger train in the Netherlands live on the map, with the current delay per train and per station.",
+        "nl": "Actuele treinvertragingen in Nederland: volg alle reizigerstreinen live op de kaart, met de vertraging "
+              "van nu per trein en per station.",
+        "en": "Current train delays in the Netherlands: follow every passenger train live on the map, with the delay "
+              "right now per train and per station.",
     },
     "nav.map": {"nl": "Kaart", "en": "Map"},
     "nav.skip": {"nl": "Naar de inhoud", "en": "Skip to content"},

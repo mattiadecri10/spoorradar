@@ -500,3 +500,21 @@ Besluit van Mattia: domein treinvertragingen.nl (spoorradar.nl is van iemand and
 - [ ] Cloudflare-proxy aan, SSL "Full (strict)", www doorsturen naar hoofddomein.
 - [ ] Sitemaps aanmelden bij Google en Bing; gestructureerde data extern valideren.
 - [ ] Routedetails vullen zich op de server (duur niet gemeten).
+
+## Zoektermen (01-12-2026)
+
+Bron: Google-zoeksuggesties voor Nederland (volgorde, geen zoekvolumes). Echte volumes vragen een betaalde bron; de OpenSEO-skills (every-app/seo-party-skills) werken alleen met een gekoppeld OpenSEO-account.
+
+| Groep | Zoektermen | Pagina |
+|---|---|---|
+| Vandaag en nu | treinvertragingen vandaag, actuele treinvertragingen, ns vertraging vandaag, ns vertragingen nu | kaart, vertragingen nu |
+| Storingen | treinstoringen vandaag, ns storingen (en werkzaamheden, actueel), treinstoring + stad | storingen |
+| Live volgen | live treinen volgen, live treinen kaart, treinradar, waar is mijn trein | kaart |
+| Station | actuele vertrektijden + station, vertraging trein + stad | stationspagina's |
+| Traject | vertraging trein zwolle emmen, trein vertraging amsterdam utrecht | trajectpagina's |
+| Cijfers | punctualiteit ns 2025, stiptheid ns | punctualiteit, vervoerders |
+| Geld terug | ns vertraging geld terug, vergoeding, claimen, compensatie | nog geen pagina |
+
+- [x] Titels, koppen en beschrijving van kaart, vertragingen nu, storingen, stations en vervoerders aangepast.
+- [ ] Pagina "Geld terug bij treinvertraging" (grootste groep zonder pagina; regels per vervoerder eerst verifiëren).
+- [ ] Overslaan: "treinvertraging nl betrouwbaar/reviews/trustpilot" (zoekt een ander bedrijf), NMBS/België/Duitsland, vluchten.
