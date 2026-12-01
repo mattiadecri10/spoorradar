@@ -6,6 +6,7 @@ de telling bewaart geen adres, alleen het aantal weergaven per dag en paginasoor
 
 from __future__ import annotations
 
+import ipaddress
 import re
 import time
 from collections import Counter
@@ -37,10 +38,35 @@ class RateLimiter:
         return allowed
 
 
+# De adresreeksen van Cloudflare (https://www.cloudflare.com/ips/, stand 01-12-2026).
+CLOUDFLARE_NETWORKS = tuple(ipaddress.ip_network(net) for net in (
+    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18",
+    "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20", "197.234.240.0/22", "198.41.128.0/17",
+    "162.158.0.0/15", "104.16.0.0/13", "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
+    "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32",
+    "2a06:98c0::/29", "2c0f:f248::/32",
+))
+
+
+def _from_cloudflare(address: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return False
+    return any(ip in net for net in CLOUDFLARE_NETWORKS)
+
+
 def client_ip(headers, peer: str | None, trust_proxy: bool) -> str:
-    """Het adres van de bezoeker. Achter een proxy staat dat in een kop; die vertrouwen we alleen als dat is ingesteld."""
+    """Het adres van de bezoeker. Achter een proxy staat dat in een kop; die vertrouwen we alleen als dat is ingesteld.
+
+    Komt de aanvraag via Cloudflare, dan is het adres dat Fly ziet dat van Cloudflare en staat de bezoeker in
+    `cf-connecting-ip`. Die kop telt alleen als de afzender echt Cloudflare is; anders kan iedereen hem zelf zetten.
+    """
     if trust_proxy:
         forwarded = headers.get("fly-client-ip") or headers.get("x-forwarded-for", "").split(",")[0].strip()
+        visitor = headers.get("cf-connecting-ip", "").strip()
+        if visitor and _from_cloudflare(forwarded):
+            return visitor
         if forwarded:
             return forwarded
     return peer or "onbekend"

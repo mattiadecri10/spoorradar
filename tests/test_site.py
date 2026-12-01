@@ -337,3 +337,14 @@ def test_counts_survive_a_restart_without_recounting(client):
         assert fresh.counts() == saved
     finally:
         fresh.close()
+
+
+def test_visitor_address_behind_cloudflare_comes_from_its_header_only():
+    from spoorradar.web.guard import client_ip
+
+    via_cloudflare = {"fly-client-ip": "172.70.1.2", "cf-connecting-ip": "5.6.7.8"}
+    spoofed = {"fly-client-ip": "1.2.3.4", "cf-connecting-ip": "5.6.7.8"}
+
+    assert client_ip(via_cloudflare, "10.0.0.1", trust_proxy=True) == "5.6.7.8"
+    assert client_ip(spoofed, "10.0.0.1", trust_proxy=True) == "1.2.3.4"
+    assert client_ip(via_cloudflare, "10.0.0.1", trust_proxy=False) == "10.0.0.1"
