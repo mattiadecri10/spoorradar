@@ -143,9 +143,12 @@ def _prewarm(ctx: Context) -> None:
     ctx.stats.hour_weekday(start, rng[1])
     ctx.stats.by_period("all", "", "month")
     ctx.stats.route_pairs()
-    ctx.stats.counts()
+    if ctx.stats.counts_age() > COUNTS_MAX_AGE_S:
+        counts = ctx.stats.refresh_counts()
+        ctx.store.save_detail("counts", "", int(ctx.clock.now()), json.dumps(counts))
 
 
+COUNTS_MAX_AGE_S = 3600
 DETAIL_MAX_AGE = {"station": 86400, "route": 7 * 86400}
 
 

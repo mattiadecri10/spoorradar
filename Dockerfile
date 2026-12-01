@@ -18,9 +18,13 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 COPY --from=frontend /app/src/spoorradar/web/static ./src/spoorradar/web/static
 RUN uv sync --frozen --no-dev
-# De database en het spoortracé staan op een volume; de server draait niet als root.
-RUN useradd --system --home /app spoorradar && mkdir /data && chown spoorradar /data
-USER spoorradar
+# De database en het spoortracé staan op een volume. Het volume wordt als root
+# gekoppeld, dus het startscript geeft de map door en laat root daarna los.
+RUN useradd --system --user-group --home /app spoorradar && mkdir /data
+COPY scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 VOLUME /data
 EXPOSE 8080
-CMD ["uv", "run", "--no-sync", "spoorradar", "serve"]
+ENTRYPOINT ["docker-entrypoint.sh"]
+# Rechtstreeks uit de omgeving starten: uv is tijdens het draaien niet nodig.
+ENV PATH="/app/.venv/bin:$PATH"
+CMD ["spoorradar", "serve"]

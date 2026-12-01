@@ -307,3 +307,33 @@ def test_precomputed_detail_matches_direct_computation(client):
     assert direct_route["total"].planned > 0
     assert client.get("/station/gouda").status_code == 200
     assert client.get("/traject/rotterdam-centraal/utrecht-centraal").status_code == 200
+
+
+def test_counts_serve_last_known_value_until_refreshed(client):
+    ctx = client.app_ctx
+    before = ctx.stats.refresh_counts()
+    assert before["stops"] > 0
+    with ctx.store.lock:
+        ctx.store.conn.execute("DELETE FROM stops")
+        ctx.store.conn.commit()
+
+    assert ctx.stats.counts() == before
+    assert ctx.stats.refresh_counts()["stops"] == 0
+    assert ctx.stats.counts_age() < 5
+
+
+def test_counts_survive_a_restart_without_recounting(client):
+    from spoorradar.stats.queries import Stats
+    from spoorradar.web.app import _prewarm
+
+    ctx = client.app_ctx
+    ctx.stats._counted = float("-inf")
+    _prewarm(ctx)
+    saved = ctx.stats.counts()
+    fresh = Stats(ctx.settings.db_path)
+    fresh.refresh_counts = lambda: (_ for _ in ()).throw(AssertionError("telt opnieuw"))
+
+    try:
+        assert fresh.counts() == saved
+    finally:
+        fresh.close()

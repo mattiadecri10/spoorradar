@@ -109,11 +109,14 @@ def _route_view(body: dict) -> dict:
 
 class Stats:
     def __init__(self, path: Path | str) -> None:
-        self.conn = sqlite3.connect(str(path), check_same_thread=False, timeout=30)
+        self.path = str(path)
+        self.conn = sqlite3.connect(self.path, check_same_thread=False, timeout=30)
         self.conn.executescript(SCHEMA)
         self.conn.execute("PRAGMA query_only = ON")
         self.lock = threading.Lock()
         self._cache: dict[tuple, tuple[float, object]] = {}
+        self._counts: dict[str, int] | None = None
+        self._counted = float("-inf")
 
     def close(self) -> None:
         with self.lock:
@@ -351,10 +354,29 @@ class Stats:
         return self._cached(("daytrains", day, limit), 600, build)
 
     def counts(self) -> dict[str, int]:
-        """Aantal ritten en stops. Tellen over 24 miljoen rijen kost seconden, dus hooguit eens per uur."""
-        return self._cached(("counts",), 3600, lambda: {
-            "services": self._rows("SELECT COUNT(*) FROM services")[0][0],
-            "stops": self._rows("SELECT COUNT(*) FROM stops")[0][0]})
+        """Aantal ritten en stops: de laatst getelde stand, zodat geen bezoeker op het tellen wacht.
+
+        Na een herstart komt de stand uit de database; alleen een lege database telt ter plekke.
+        """
+        return self._counts or self._stored("counts", "") or self.refresh_counts()
+
+    def refresh_counts(self) -> dict[str, int]:
+        """Telt opnieuw. Tellen over 24 miljoen rijen kost seconden tot een halve minuut op een koude
+        schijf, dus dit gebeurt op de achtergrond en op een eigen verbinding die de pagina's niet ophoudt."""
+        conn = sqlite3.connect(self.path, timeout=30)
+        try:
+            conn.execute("PRAGMA query_only = ON")
+            counts = {table: conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                      for table in ("services", "stops")}
+        finally:
+            conn.close()
+        self._counts = counts
+        self._counted = time.monotonic()
+        return counts
+
+    def counts_age(self) -> float:
+        """Seconden sinds de laatste telling."""
+        return time.monotonic() - self._counted
 
     def station_names(self) -> dict[str, str]:
         return self._cached(("names",), 3600, lambda: dict(self._rows("SELECT code, name FROM stations")))

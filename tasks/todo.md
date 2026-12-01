@@ -475,3 +475,28 @@ Opgelost:
 - Statuspagina en `replay/range` deden koud 3 s en hielden daarbij de schrijfvergrendeling vast; tellingen lopen nu via de leesverbinding (1 uur onthouden, vooraf gevuld) en de dagreeks komt direct uit de index.
 
 - Station- en trajectpagina's deden bij het eerste bezoek 1 tot 4 s, omdat ze 400 dagen ritdetail doorrekenden. Dat detail wordt nu vooraf berekend en opgeslagen (`detail_cache`); een achtergrondtaak (`_warmer`, eigen leesverbinding) ververst stations dagelijks en trajecten wekelijks. Stations 0,01 tot 0,3 s. De eerste vulling van ruim 10.000 trajecten duurt ongeveer anderhalf uur; tot een traject aan de beurt is rekent de pagina zoals voorheen.
+
+## Hosting en naam (30-11-2026)
+
+Besluit van Mattia: domein treinvertragingen.nl (spoorradar.nl is van iemand anders). Hosting op Fly.io met de database op de server zelf, Cloudflare (gratis) ervoor. Vercel, Supabase en Resend niet: de verzamelaar moet altijd aan staan en de site verstuurt geen e-mail. Doel op termijn: Google AdSense.
+
+- [x] Sitenaam en adres in `fly.toml` en `config.py`; titel van de kaartpagina met het zoekwoord vooraan
+- [ ] Mattia: domein registreren, `fly auth login`, GOVI-voorwaarden lezen (commercieel gebruik)
+- [ ] App en volume aanmaken, deployen, historie op de server opbouwen, feed controleren
+- [ ] Domein en Cloudflare koppelen (www naar hoofddomein), HTTPS controleren
+- [ ] Sitemaps aanmelden bij Google en Bing, structured data valideren
+- [ ] Later: toestemmingsmelding, advertentieplekken, ads.txt en privacypagina voor AdSense
+
+## Live gezet (01-12-2026)
+
+- [x] Fly-app `treinvertragingen` en schijf `spoorradar_data` (10 GB, ams) aangemaakt; één machine, 1 GB.
+- [x] Container voor het eerst gebouwd. Twee startfouten opgelost: schijf werd als root gekoppeld (startscript `scripts/docker-entrypoint.sh`), en `uv run` wilde een cachemap aanmaken (server start nu rechtstreeks uit `.venv`).
+- [x] Database (2,5 GB) en geometrie van de laptop naar de server gezet; controlesom gelijk.
+- [x] Tellingen worden bewaard in `detail_cache` en hooguit eens per uur op de achtergrond ververst; statuspagina direct na herstart van 37 s naar 0,1 s.
+- [x] Fly-certificaten aangevraagd voor treinvertragingen.nl en www.
+- [x] Cloudflare-zone (gratis) aangemaakt met A 66.241.124.175 en AAAA 2a09:8280:1::233:5871:0 voor @ en www, zonder proxy. Bot Preference Sync uit, zodat onze robots.txt ongewijzigd blijft.
+- [x] Nameservers bij TransIP gezet op dax.ns.cloudflare.com en raquel.ns.cloudflare.com (01-12, doorvoeren duurt circa een uur).
+- [ ] Controleren: nameservers actief, Fly-certificaten uitgegeven, site bereikbaar op het domein.
+- [ ] Cloudflare-proxy aan, SSL "Full (strict)", www doorsturen naar hoofddomein.
+- [ ] Sitemaps aanmelden bij Google en Bing; gestructureerde data extern valideren.
+- [ ] Routedetails vullen zich op de server (duur niet gemeten).

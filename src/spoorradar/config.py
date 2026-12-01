@@ -61,7 +61,7 @@ def load() -> Settings:
         data_dir=Path(os.environ.get("SPOORRADAR_DATA_DIR", PROJECT_ROOT / "data")),
         host=os.environ.get("SPOORRADAR_HOST", "127.0.0.1"),
         port=int(os.environ.get("SPOORRADAR_PORT", "8010")),
-        site_name=os.environ.get("SPOORRADAR_SITE_NAME", "Spoorradar"),
+        site_name=os.environ.get("SPOORRADAR_SITE_NAME", "Treinvertragingen.nl"),
         # Het publieke adres, voor canonieke links en sitemaps.
         base_url=os.environ.get("SPOORRADAR_BASE_URL", "http://127.0.0.1:8010").rstrip("/"),
         # Eén verbinding per datastroom is de fair-use-grens van de feed: zet dit uit

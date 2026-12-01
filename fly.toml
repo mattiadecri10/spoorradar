@@ -1,21 +1,21 @@
-# Klaargezet, nog niet gedeployd. Vul eerst `app` en SPOORRADAR_BASE_URL in.
+# Klaargezet voor treinvertragingen.nl, nog niet gedeployd.
 #
 # Eenmalig:
 #   fly apps create <naam>
 #   fly volumes create spoorradar_data --region ams --size 10
 #   fly deploy
-#   fly ssh console -C "uv run --no-sync spoorradar build-geometry"
+#   fly ssh console -C "docker-entrypoint.sh spoorradar build-geometry"
 #
 # De gratis feed staat één verbinding per datastroom toe: houd het op precies één machine.
 
-app = "spoorradar"
+app = "treinvertragingen"
 primary_region = "ams"
 
 [build]
 
 [env]
-  SPOORRADAR_BASE_URL = "https://spoorradar.fly.dev"
-  SPOORRADAR_SITE_NAME = "Spoorradar"
+  SPOORRADAR_BASE_URL = "https://treinvertragingen.nl"
+  SPOORRADAR_SITE_NAME = "Treinvertragingen.nl"
   # Fly geeft het adres van de bezoeker door; nodig voor de aanvraaglimiet per bezoeker.
   SPOORRADAR_TRUST_PROXY = "1"
 
