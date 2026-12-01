@@ -497,8 +497,9 @@ Besluit van Mattia: domein treinvertragingen.nl (spoorradar.nl is van iemand and
 - [x] Cloudflare-zone (gratis) aangemaakt met A 66.241.124.175 en AAAA 2a09:8280:1::233:5871:0 voor @ en www, zonder proxy. Bot Preference Sync uit, zodat onze robots.txt ongewijzigd blijft.
 - [x] Nameservers bij TransIP gezet op dax.ns.cloudflare.com en raquel.ns.cloudflare.com (01-12, doorvoeren duurt circa een uur).
 - [x] Nameservers actief (01-12, 23:20). Certificaten kwamen pas nadat ook `_acme-challenge` (CNAME) en `_fly-ownership` (TXT) voor @ en www in Cloudflare stonden. Site bereikbaar op https://treinvertragingen.nl en www.
-- [ ] www geeft nu dezelfde pagina's als het hoofddomein (canonical wijst goed); nog doorsturen met een Cloudflare-regel.
-- [ ] Cloudflare-proxy aan, SSL "Full (strict)", www doorsturen naar hoofddomein.
+- [x] Cloudflare-proxy aan op A en AAAA van @ en www (02-12). Vooraf opgelost: de aanvraaglimiet leest achter Cloudflare `cf-connecting-ip`, alleen als de afzender een Cloudflare-adres is.
+- [x] Cloudflare-regel: www stuurt met 301 door naar het hoofddomein, met behoud van de zoekreeks.
+- [ ] Versleuteling: Full (Strict) gekozen en opgeslagen, maar het overzicht toont "Full"; nog nakijken.
 - [ ] Sitemaps aanmelden bij Google en Bing; gestructureerde data extern valideren.
 - [ ] Routedetails vullen zich op de server (duur niet gemeten).
 
