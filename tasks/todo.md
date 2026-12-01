@@ -529,3 +529,10 @@ Bron: Google-zoeksuggesties voor Nederland (volgorde, geen zoekvolumes). Echte v
 - [ ] Vóór de Cloudflare-proxy aan mag: `client_ip` in `web/guard.py` leest `fly-client-ip`; achter Cloudflare is dat een Cloudflare-adres en zou de aanvraaglimiet alle bezoekers samen afknijpen. Eerst `cf-connecting-ip` vertrouwen als de aanvraag aantoonbaar van Cloudflare komt. Daarna `_acme-challenge`-CNAME's en `_fly-ownership`-TXT zetten (waarden: `fly certs setup <host>`), anders verlengt Fly het certificaat niet.
 - [ ] Koude stations- en trajectpagina's doen er op de server 1 tot 10 s over tot de achtergrondtaak ze heeft voorberekend (Amsterdam Centraal koud 9,6 s, daarna 1,0 s).
 - [x] 02-12: Cloudflare-versleuteling van "Full" naar "Full (strict)" gezet; www stuurt met 301 door naar het hoofddomein, met pad en zoekdeel behouden. Via Cloudflare getest.
+
+## Pagina geld terug bij treinvertraging (02-12-2026)
+
+- [x] `/geld-terug-bij-treinvertraging` en `/en/train-delay-refund`: regels van NS, Arriva, Keolis/Blauwnet/RRReis, Qbuzz en Breng, internationale regels, klachtenroute, veelgestelde vragen met FAQPage-gegevens. In de voet van elke pagina en in de sitemap.
+- Bronnen: alleen de sites van de vervoerders, Rijksoverheid en Verordening (EU) 2021/782, gelezen op 02-12-2026. Vaste gegevens en de controledatum staan in `web/refund.py`.
+- Bewust weggelaten omdat het niet te bevestigen was: percentages van Keolis/RRReis en Breng, Arriva buiten Groningen en Gelderland, minimumbedrag bij Arriva en Qbuzz, of NS uitkeert bij een staking van eigen personeel.
+- [ ] Elk halfjaar de regels opnieuw nalopen en `CHECKED` bijwerken.

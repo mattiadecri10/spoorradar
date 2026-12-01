@@ -18,7 +18,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse,
 
 from ..models import delay_class, series_of
 from ..stats.queries import Agg
-from . import charts, i18n
+from . import charts, i18n, refund
 from .fmt import Fmt
 from .pages import _script_json, assets, env
 from .urls import LANGS, operator_brand, operator_name, operator_slug, slugify, url
@@ -982,6 +982,27 @@ def _text_page(name: str, title: tuple[str, str], description: tuple[str, str]):
     return page
 
 
+@both("refund")
+def refund_page(request: Request, lang: str) -> HTMLResponse:
+    ctx = request.app.state.ctx
+
+    def L(nl: str, en: str) -> str:
+        return nl if lang == "nl" else en
+
+    window = _window(ctx)
+    return render(
+        request, lang, "refund.html", name="refund",
+        title=L("Geld terug bij treinvertraging: regels per vervoerder", "Train delay refund in the Netherlands"),
+        description=L(
+            "Vanaf 30 minuten vertraging krijg je bij NS de helft van de ritprijs terug, vanaf 60 minuten alles. "
+            "De regels, termijnen en uitzonderingen van NS, Arriva, Keolis, Qbuzz en Breng op een rij.",
+            "From a 30-minute delay NS refunds half the fare, from 60 minutes the full fare. The rules, deadlines "
+            "and exclusions of NS, Arriva, Keolis, Qbuzz and Breng in one place."),
+        crumbs=[(L("Geld terug bij vertraging", "Delay refund"), url(lang, "refund"))],
+        graph=[refund.faq_node(lang)], faq=refund.FAQ[lang], amounts=refund.NS_AMOUNTS[lang], checked=refund.CHECKED,
+        national=ctx.stats.total("all", "", *window) if window else Agg())
+
+
 _text_page("method", ("Methode: zo meten we treinvertragingen", "Method: how we measure train delays"),
            (("Definities, bronnen en rekenregels achter de cijfers: wat op tijd is, hoe uitval telt en waarom de "
             "cijfers afwijken van die van NS en ProRail."),
@@ -1029,7 +1050,7 @@ def sitemap(name: str, request: Request) -> Response:
     window = _window(ctx)
     entries: list[tuple[str, tuple]] = []
     if name == "pages":
-        entries = [(page, ()) for page in ("map", "delays", "punctuality", "stations", "route", "disruptions", "method", "about")]
+        entries = [(page, ()) for page in ("map", "delays", "punctuality", "stations", "route", "disruptions", "refund", "method", "about")]
     elif name == "stations" and window:
         aggs = stats.ranking("station", *window)
         entries = [("station", (p.slug,)) for p in places.by_code.values() if p.code in aggs and aggs[p.code].planned]

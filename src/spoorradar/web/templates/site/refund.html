@@ -1,0 +1,140 @@
+{% extends "site/base.html" %}
+{% block content %}
+<article class="prose">
+{% if lang == 'nl' %}
+<h1>Geld terug bij treinvertraging</h1>
+<p class="lead">Kom je met NS 30 minuten of later dan gepland aan op je eindstation, dan krijg je geld terug: de helft van de ritprijs bij 30 tot 59 minuten vertraging en de hele ritprijs vanaf 60 minuten. Aanvragen kan tot drie maanden na je reis.</p>
+<p>Deze pagina zet de regels van NS en de regionale vervoerders op een rij. {{ site_name }} is onafhankelijk en handelt geen aanvragen af; je vraagt de vergoeding aan bij de vervoerder zelf.</p>
+
+<h2>Hoeveel krijg je terug bij NS</h2>
+<div class="table-wrap"><table class="data">
+<thead><tr><th scope="col">Je reist met</th><th scope="col">30 tot 59 minuten</th><th scope="col">60 minuten of meer</th></tr></thead>
+<tbody>{% for product, half, full in amounts %}<tr><th scope="row">{{ product }}</th><td>{{ half }}</td><td>{{ full }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p>NS keert alleen uit als de vergoeding minstens € 2,30 is. Op de Intercity direct en de intercity Den Haag–Eindhoven via Breda geldt de regeling al vanaf 15 minuten vertraging.</p>
+
+<h2>Wanneer telt een vertraging</h2>
+<ul>
+  <li><strong>Aankomst op je eindstation</strong>: het gaat om de aankomsttijd op het station waar je reis eindigt, vergeleken met de dienstregeling. Een vertraagde eerste trein telt dus niet als je door een goede overstap toch op tijd aankomt.</li>
+  <li><strong>Niet vooraf aangekondigd</strong>: een langere reistijd die minstens een dag voor je reis bekend was, zoals bij geplande werkzaamheden, telt niet.</li>
+  <li><strong>In- en uitgecheckt</strong>: zonder geldig vervoerbewijs of zonder check-in of check-uit krijg je niets terug.</li>
+  <li><strong>Geen overmacht</strong>: bij overmacht keert NS niet uit. De voorwaarden noemen een staking, uitzonderlijk weer, een terreurdreiging en een landelijke stroomstoring als voorbeelden.</li>
+  <li><strong>Vertraging van NS zelf</strong>: ontstond de vertraging bij een andere vervoerder, dan vraag je de vergoeding daar aan.</li>
+</ul>
+
+<h2>Zo vraag je het aan</h2>
+<ol>
+  <li>Noteer de datum, je vertrek- en aankomststation en de geplande vertrektijd.</li>
+  <li>Dien de aanvraag in via Mijn NS of het formulier op ns.nl. Reis je met een OV-pas of betaalpas, dan gaat het via het formulier of telefonisch.</li>
+  <li>NS controleert de vertraging zelf aan de hand van de tijden van ProRail en je check-in en check-uit.</li>
+  <li>Zorg dat NS de aanvraag binnen drie maanden heeft, gerekend vanaf de dag na de vertraging.</li>
+</ol>
+
+<h2>Regionale vervoerders</h2>
+<p>Elke vervoerder heeft een eigen regeling en behandelt alleen vertragingen van zijn eigen treinen. Er is geen landelijk loket.</p>
+<div class="table-wrap"><table class="data">
+<thead><tr><th scope="col">Vervoerder</th><th scope="col">Regeling voor treinen</th></tr></thead>
+<tbody>
+<tr><th scope="row">Arriva</th><td>Verschilt per regio. In Groningen en Gelderland bij reizen op saldo de helft van de ritprijs bij 30 tot 59 minuten en de hele ritprijs vanaf 60 minuten. Aanvragen binnen drie maanden via het contactformulier.</td></tr>
+<tr><th scope="row">Keolis, Blauwnet en RRReis</th><td>Vanaf 30 minuten vertraging, als de vergoeding hoger is dan € 2,30. Aanvragen binnen drie maanden met een kopie van je vervoerbewijs. De vervoerder publiceert geen percentages.</td></tr>
+<tr><th scope="row">Qbuzz (R-net MerwedeLingelijn)</th><td>De helft van de ritprijs vanaf 30 minuten vertraging; bij een abonnement een evenredig deel. Aanvragen via het restitutieformulier.</td></tr>
+<tr><th scope="row">Breng</th><td>Vanaf 30 minuten vertraging, minimaal € 2,30, aanvragen binnen drie maanden.</td></tr>
+</tbody>
+</table></div>
+<p>Reis je bij een regionale vervoerder met een NS-abonnement, dan gelden de voorwaarden van NS.</p>
+
+<h2>Internationale treinen</h2>
+<p>Voor internationale reizen gelden Europese regels: minstens 25% van de ticketprijs bij 60 tot 119 minuten vertraging en 50% vanaf 120 minuten. NS International hanteert dit voor onder meer ICE, Eurocity en Nightjet, met een minimum van € 4; aanvragen kan tot drie maanden na de reis. Eurostar heeft een eigen regeling.</p>
+
+<h2>Aanvraag afgewezen</h2>
+<p>Ben je het niet eens met de afwijzing, dien dan eerst een klacht in bij de vervoerder. Kom je er niet uit, dan kun je kosteloos naar het Klachtenloket Openbaar Vervoer en daarna naar de Geschillencommissie Openbaar Vervoer, die een bindende uitspraak doet. Het klachtengeld bij de commissie is € 27,50 en krijg je terug als je gelijk krijgt.</p>
+
+<h2>Hoe vaak is een trein zo laat</h2>
+{% if national.planned %}<p>In de laatste 12 maanden kwam {{ f.pct(national.p_late10) }} van de gemeten aankomsten 10 minuten of meer te laat en viel {{ f.pct(national.p_cancelled) }} uit. Een vertraging van 30 minuten of meer, de grens voor geld terug, komt minder vaak voor; dat aandeel meten we niet apart.</p>{% endif %}
+<p>Bekijk de <a href="{{ u('delays') }}">actuele treinvertragingen</a>, de <a href="{{ u('disruptions') }}">storingen van vandaag</a> of doe de <a href="{{ u('route') }}">trajectcheck</a> om te zien hoe betrouwbaar jouw trein is per vertrekuur.</p>
+
+<h2>Veelgestelde vragen</h2>
+{% for question, answer in faq %}<h3>{{ question }}</h3>
+<p>{{ answer }}</p>
+{% endfor %}
+
+<h2>Bronnen</h2>
+<p>De regels zijn voor het laatst gecontroleerd op {{ f.day(checked) }} en kunnen daarna zijn gewijzigd. De voorwaarden van de vervoerder zijn altijd leidend.</p>
+<ul>
+  <li><a href="https://www.ns.nl/service-en-contact/geld-terug/geld-terug-bij-vertraging" rel="noopener">NS: geld terug bij vertraging</a></li>
+  <li><a href="https://www.arriva.nl/vragen-contact/contact-met-arriva/een-vergoeding-aanvragen/" rel="noopener">Arriva: een vergoeding aanvragen</a></li>
+  <li><a href="https://klantenservice.keolis.nl/hc/nl/articles/206919565-Geld-terug-vertraging-trein" rel="noopener">Keolis: geld terug bij vertraging van de trein</a></li>
+  <li><a href="https://dmg.qbuzz.nl/over-je-reis/geld-terug-regeling" rel="noopener">Qbuzz: geld-terugregeling</a></li>
+  <li><a href="https://www.nsinternational.com/nl/na-de-reis/geld-terug-vragen" rel="noopener">NS International: compensatie bij vertraging</a></li>
+  <li><a href="https://www.rijksoverheid.nl/documenten/vraag-en-antwoord/openbaar-vervoer/waar-kan-ik-een-klacht-indienen-over-het-openbaar-vervoer-ov" rel="noopener">Rijksoverheid: een klacht indienen over het openbaar vervoer</a></li>
+</ul>
+{% else %}
+<h1>Money back for a delayed train</h1>
+<p class="lead">If you arrive at your destination station with NS 30 minutes or more later than planned, you get money back: half the fare for a delay of 30 to 59 minutes and the full fare from 60 minutes. You can claim up to three months after your journey.</p>
+<p>This page lists the rules of NS and the regional operators in the Netherlands. {{ site_name }} is independent and does not handle claims; you claim from the operator itself.</p>
+
+<h2>How much you get back from NS</h2>
+<div class="table-wrap"><table class="data">
+<thead><tr><th scope="col">You travel with</th><th scope="col">30 to 59 minutes</th><th scope="col">60 minutes or more</th></tr></thead>
+<tbody>{% for product, half, full in amounts %}<tr><th scope="row">{{ product }}</th><td>{{ half }}</td><td>{{ full }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p>NS only pays out if the compensation is at least €2.30. On the Intercity direct and the Den Haag–Eindhoven intercity via Breda the scheme already applies from a delay of 15 minutes.</p>
+
+<h2>When a delay counts</h2>
+<ul>
+  <li><strong>Arrival at your destination</strong>: what counts is the arrival time at the station where your journey ends, compared with the timetable. A delayed first train does not count if a good connection still gets you there on time.</li>
+  <li><strong>Not announced in advance</strong>: a longer journey time that was known at least one day before you travelled, as with planned engineering works, does not count.</li>
+  <li><strong>Checked in and out</strong>: without a valid ticket, or without a check-in or check-out, you get nothing back.</li>
+  <li><strong>No force majeure</strong>: NS does not pay out in case of force majeure. The conditions name a strike, exceptional weather, a terrorist threat and a nationwide power failure as examples.</li>
+  <li><strong>A delay caused by NS</strong>: if the delay arose with another operator, you claim from that operator.</li>
+</ul>
+
+<h2>How to claim</h2>
+<ol>
+  <li>Note the date, your departure and arrival station and the planned departure time.</li>
+  <li>Submit the claim through Mijn NS or the form on ns.nl. If you travel with an OV-pas or a bank card, use the form or the phone.</li>
+  <li>NS checks the delay itself against ProRail's times and your check-in and check-out.</li>
+  <li>Make sure NS has the claim within three months, counted from the day after the delay.</li>
+</ol>
+
+<h2>Regional operators</h2>
+<p>Each operator has its own scheme and only handles delays of its own trains. There is no national claim desk.</p>
+<div class="table-wrap"><table class="data">
+<thead><tr><th scope="col">Operator</th><th scope="col">Scheme for trains</th></tr></thead>
+<tbody>
+<tr><th scope="row">Arriva</th><td>Differs per region. In Groningen and Gelderland, travel on balance gets half the fare for 30 to 59 minutes and the full fare from 60 minutes. Claim within three months through the contact form.</td></tr>
+<tr><th scope="row">Keolis, Blauwnet and RRReis</th><td>From a delay of 30 minutes, if the compensation exceeds €2.30. Claim within three months with a copy of your ticket. The operator does not publish percentages.</td></tr>
+<tr><th scope="row">Qbuzz (R-net MerwedeLingelijn)</th><td>Half the fare from a delay of 30 minutes; a proportional part for subscriptions. Claim through the refund form.</td></tr>
+<tr><th scope="row">Breng</th><td>From a delay of 30 minutes, at least €2.30, claim within three months.</td></tr>
+</tbody>
+</table></div>
+<p>If you travel with a regional operator on an NS subscription, the NS conditions apply.</p>
+
+<h2>International trains</h2>
+<p>European rules apply to international journeys: at least 25% of the ticket price for a delay of 60 to 119 minutes and 50% from 120 minutes. NS International applies this to ICE, Eurocity and Nightjet among others, with a minimum of €4; you can claim up to three months after the journey. Eurostar has its own scheme.</p>
+
+<h2>Claim refused</h2>
+<p>If you disagree with a refusal, first file a complaint with the operator. If that does not resolve it, you can go to the Klachtenloket Openbaar Vervoer free of charge and then to the Geschillencommissie Openbaar Vervoer, which gives a binding ruling. The committee's fee is €27.50 and is refunded if you win.</p>
+
+<h2>How often is a train that late</h2>
+{% if national.planned %}<p>Over the last 12 months, {{ f.pct(national.p_late10) }} of measured arrivals were 10 minutes or more late and {{ f.pct(national.p_cancelled) }} were cancelled. A delay of 30 minutes or more, the threshold for money back, is rarer; we do not measure that share separately.</p>{% endif %}
+<p>See the <a href="{{ u('delays') }}">current train delays</a>, <a href="{{ u('disruptions') }}">today's disruptions</a> or use the <a href="{{ u('route') }}">route check</a> to see how reliable your train is per departure hour.</p>
+
+<h2>Frequently asked questions</h2>
+{% for question, answer in faq %}<h3>{{ question }}</h3>
+<p>{{ answer }}</p>
+{% endfor %}
+
+<h2>Sources</h2>
+<p>The rules were last checked on {{ f.day(checked) }} and may have changed since. The operator's own conditions always prevail.</p>
+<ul>
+  <li><a href="https://www.ns.nl/en/service-and-contact/refund/refunds-for-delays-on-a-domestic-route" rel="noopener">NS: refunds for delays on a domestic route</a></li>
+  <li><a href="https://www.arriva.nl/vragen-contact/contact-met-arriva/een-vergoeding-aanvragen/" rel="noopener">Arriva: claiming compensation (Dutch)</a></li>
+  <li><a href="https://klantenservice.keolis.nl/hc/nl/articles/206919565-Geld-terug-vertraging-trein" rel="noopener">Keolis: money back for a delayed train (Dutch)</a></li>
+  <li><a href="https://dmg.qbuzz.nl/over-je-reis/geld-terug-regeling" rel="noopener">Qbuzz: refund scheme (Dutch)</a></li>
+  <li><a href="https://www.nsinternational.com/nl/na-de-reis/geld-terug-vragen" rel="noopener">NS International: compensation for delays (Dutch)</a></li>
+  <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32021R0782" rel="noopener">Regulation (EU) 2021/782 on rail passengers' rights</a></li>
+</ul>
+{% endif %}
+</article>
+{% endblock %}

@@ -108,7 +108,7 @@ def test_all_page_kinds_render(client, lang):
              url(lang, "station", "utrecht-centraal"), url(lang, "route"),
              url(lang, "route", "rotterdam-centraal", "utrecht-centraal"), url(lang, "series", 2800),
              url(lang, "operator", "ns"), url(lang, "train", 2801), url(lang, "disruptions"), url(lang, "method"),
-             url(lang, "about"), url(lang, "privacy")]
+             url(lang, "about"), url(lang, "privacy"), url(lang, "refund")]
     for path in paths:
         page = client.get(path)
         assert page.status_code == 200, path
@@ -348,3 +348,15 @@ def test_visitor_address_behind_cloudflare_comes_from_its_header_only():
     assert client_ip(via_cloudflare, "10.0.0.1", trust_proxy=True) == "5.6.7.8"
     assert client_ip(spoofed, "10.0.0.1", trust_proxy=True) == "1.2.3.4"
     assert client_ip(via_cloudflare, "10.0.0.1", trust_proxy=False) == "10.0.0.1"
+
+
+def test_refund_page_is_linked_and_in_sitemap(client):
+    page = client.get("/geld-terug-bij-treinvertraging")
+    english = client.get("/en/train-delay-refund")
+
+    assert page.status_code == 200 and english.status_code == 200
+    assert "<h1>Geld terug bij treinvertraging" in page.text
+    assert "<h1>Money back for a delayed train" in english.text
+    assert '"@type":"FAQPage"' in page.text
+    assert 'href="/geld-terug-bij-treinvertraging"' in client.get("/over").text      # in de voet van elke pagina
+    assert "https://example.test/geld-terug-bij-treinvertraging" in client.get("/sitemaps/pages.xml").text

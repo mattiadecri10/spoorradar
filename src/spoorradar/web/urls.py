@@ -17,6 +17,7 @@ ROUTES: dict[str, tuple[str, str]] = {
     "train": ("/trein", "/en/train"),
     "operator": ("/vervoerder", "/en/operator"),
     "disruptions": ("/storingen", "/en/disruptions"),
+    "refund": ("/geld-terug-bij-treinvertraging", "/en/train-delay-refund"),
     "method": ("/methode", "/en/method"),
     "about": ("/over", "/en/about"),
     "privacy": ("/privacy", "/en/privacy"),
