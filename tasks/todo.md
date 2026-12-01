@@ -528,3 +528,4 @@ Bron: Google-zoeksuggesties voor Nederland (volgorde, geen zoekvolumes). Echte v
 - [x] Fly stopte de machine tot 23:04 elke 5 minuten (proefaccount); na het toevoegen van een kaart draait hij door.
 - [ ] Vóór de Cloudflare-proxy aan mag: `client_ip` in `web/guard.py` leest `fly-client-ip`; achter Cloudflare is dat een Cloudflare-adres en zou de aanvraaglimiet alle bezoekers samen afknijpen. Eerst `cf-connecting-ip` vertrouwen als de aanvraag aantoonbaar van Cloudflare komt. Daarna `_acme-challenge`-CNAME's en `_fly-ownership`-TXT zetten (waarden: `fly certs setup <host>`), anders verlengt Fly het certificaat niet.
 - [ ] Koude stations- en trajectpagina's doen er op de server 1 tot 10 s over tot de achtergrondtaak ze heeft voorberekend (Amsterdam Centraal koud 9,6 s, daarna 1,0 s).
+- [x] 02-12: Cloudflare-versleuteling van "Full" naar "Full (strict)" gezet; www stuurt met 301 door naar het hoofddomein, met pad en zoekdeel behouden. Via Cloudflare getest.
