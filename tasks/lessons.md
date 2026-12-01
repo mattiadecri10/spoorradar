@@ -17,3 +17,9 @@ Regels:
 - Waarom: ik nam het eerste `stationCode` uit het bericht en had de functie alleen met een zelfgemaakt testbericht gecontroleerd, niet met echte data.
 - Regel: bij een nieuw veld uit de feed eerst de structuur van een echt bericht bekijken en nagaan wat het veld betekent. Een functie die op de kaart komt, controleer ik met echte data voordat ik hem als klaar meld; kan dat niet, dan zeg ik dat de plaatsing onbewezen is.
 
+
+## Een limiet pas "opgelost" noemen na de limiet (01-12-2026)
+
+- Wat er misging: ik meldde dat de creditcard bij Fly werkte omdat de server twee minuten na de start nog draaide. De grens ligt op vijf minuten; de server stopte daarna weer en stond ruim een half uur uit terwijl ik schreef dat de site draaide.
+- Regel: bij een tijdgebonden limiet pas melden dat het werkt nadat ik voorbij die tijd opnieuw heb gekeken. Voor Fly: `fly logs --no-tail | grep -i trial` en `fly status` minstens zes minuten na de start.
+- Regel: vóór elke melding "de site draait" de site zelf opvragen met een tijdslimiet, niet afgaan op een eerdere meting.
