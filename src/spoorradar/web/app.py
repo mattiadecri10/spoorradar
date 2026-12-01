@@ -7,6 +7,7 @@ import contextlib
 import json
 import logging
 import secrets
+import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -149,6 +150,8 @@ def _prewarm(ctx: Context) -> None:
 
 
 COUNTS_MAX_AGE_S = 3600
+WARM_MIN_PAUSE_S = 0.2
+WARM_REST_FACTOR = 3.0
 DETAIL_MAX_AGE = {"station": 86400, "route": 7 * 86400}
 
 
@@ -180,11 +183,13 @@ async def _warmer(ctx: Context) -> None:
         while True:
             todo = await asyncio.to_thread(_stale_details, ctx, stats)
             for kind, key in todo:
+                started = time.monotonic()
                 try:
                     await asyncio.to_thread(_build_detail, ctx, stats, kind, key)
                 except Exception:
                     log.exception("detail %s %s mislukt", kind, key)
-                await asyncio.sleep(0.2)
+                # Rust naar verhouding: op een kleine server mag het voorrekenen de bezoekers niet verdringen.
+                await asyncio.sleep(max(WARM_MIN_PAUSE_S, (time.monotonic() - started) * WARM_REST_FACTOR))
             if todo:
                 log.info("detail vooraf berekend voor %d pagina's", len(todo))
             stats.clear_cache()
