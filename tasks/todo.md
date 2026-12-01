@@ -519,3 +519,11 @@ Bron: Google-zoeksuggesties voor Nederland (volgorde, geen zoekvolumes). Echte v
 - [x] Titels, koppen en beschrijving van kaart, vertragingen nu, storingen, stations en vervoerders aangepast.
 - [ ] Pagina "Geld terug bij treinvertraging" (grootste groep zonder pagina; regels per vervoerder eerst verifiëren).
 - [ ] Overslaan: "treinvertraging nl betrouwbaar/reviews/trustpilot" (zoekt een ander bedrijf), NMBS/België/Duitsland, vluchten.
+
+## Domein live (01-12-2026, 23:45)
+
+- [x] Cloudflare-zone (gratis) met A 66.241.124.175 en AAAA 2a09:8280:1::233:5871:0 voor @ en www, zonder proxy; Bot Preference Sync uit. Nameservers bij TransIP op dax en raquel.ns.cloudflare.com, actief sinds 23:20.
+- [x] Fly-certificaten uitgegeven om 23:45 (Let's Encrypt, tot 01-03-2027). Site bereikbaar op https://treinvertragingen.nl en www; http stuurt door naar https; canonical wijst naar het hoofddomein.
+- [x] Fly stopte de machine tot 23:04 elke 5 minuten (proefaccount); na het toevoegen van een kaart draait hij door.
+- [ ] Vóór de Cloudflare-proxy aan mag: `client_ip` in `web/guard.py` leest `fly-client-ip`; achter Cloudflare is dat een Cloudflare-adres en zou de aanvraaglimiet alle bezoekers samen afknijpen. Eerst `cf-connecting-ip` vertrouwen als de aanvraag aantoonbaar van Cloudflare komt. Daarna `_acme-challenge`-CNAME's en `_fly-ownership`-TXT zetten (waarden: `fly certs setup <host>`), anders verlengt Fly het certificaat niet.
+- [ ] Koude stations- en trajectpagina's doen er op de server 1 tot 10 s over tot de achtergrondtaak ze heeft voorberekend (Amsterdam Centraal koud 9,6 s, daarna 1,0 s).
