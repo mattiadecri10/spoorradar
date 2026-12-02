@@ -548,3 +548,12 @@ Bron: Google-zoeksuggesties voor Nederland (volgorde, geen zoekvolumes). Echte v
 
 - [x] https://github.com/mattiadecri10/spoorradar staat op openbaar. Vooraf de hele geschiedenis gescand: geen sleutels, wachtwoorden of kaartnummers.
 - [x] README en MIT-licentie toegevoegd (02-12). De licentie dekt de code, niet de gegevens van NDOV, Rijden de Treinen en OpenStreetMap.
+
+## Google AdSense voorbereid (02-12-2026)
+
+- [x] Instelling `SPOORRADAR_ADSENSE_CLIENT`. Leeg (zoals nu live): geen advertenties, geen script van Google, privacytekst ongewijzigd. Gevuld: advertentiescript op elke pagina, `/ads.txt`, ruimer beveiligingsbeleid (`strict-dynamic`) en eerlijke teksten op de privacy- en over-pagina.
+- [x] Lokaal met een proefcode getest in de browser: kaart, stationspagina, privacypagina en ads.txt werken zonder fouten in de console. Echte advertenties zijn niet getest; dat kan pas met een goedgekeurd account.
+- [ ] Eigenaar: AdSense-account aanmaken, site `treinvertragingen.nl` toevoegen, uitgeverscode doorgeven.
+- [ ] Eigenaar: in AdSense onder Privacy en berichten het Europese toestemmingsbericht aanzetten (verplicht voor bezoekers uit de EER). De privacypagina belooft dat venster.
+- [ ] Eigenaar: GOVI/NDOV-voorwaarden lezen op commercieel gebruik vóór de advertenties aan gaan.
+- [ ] Daarna: `fly secrets set SPOORRADAR_ADSENSE_CLIENT=ca-pub-...` of in `fly.toml`, deployen, en op de live site controleren op consolefouten en het toestemmingsvenster.

@@ -120,3 +120,28 @@ class HeadAsGet:
             await send(message)
 
         await self.app({**scope, "method": "GET", "head": True}, receive, bodiless)
+
+
+def content_security_policy(nonce: str, ads: bool) -> str:
+    """Wat een pagina mag laden. Zonder advertenties alleen eigen bestanden en de kaarttegels.
+
+    Advertenties van Google komen van wisselende adressen en in kaders. Dan vertrouwen we scripts op de
+    eenmalige code van deze pagina (`strict-dynamic`): het advertentiescript mag zijn eigen scripts laden,
+    maar een ingevoegd script zonder die code niet.
+    """
+    if ads:
+        sources = (
+            f"script-src 'nonce-{nonce}' 'strict-dynamic' 'unsafe-inline' https:; "
+            "img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https:; "
+        )
+    else:
+        sources = (
+            f"script-src 'self' 'nonce-{nonce}'; "
+            "img-src 'self' data: blob: https://tiles.openfreemap.org; "
+            "connect-src 'self' https://tiles.openfreemap.org; "
+        )
+    return (
+        "default-src 'self'; " + sources + "style-src 'self' 'unsafe-inline'; "
+        "worker-src 'self' blob:; font-src 'self'; object-src 'none'; form-action 'self'; "
+        "frame-ancestors 'none'; base-uri 'self'"
+    )

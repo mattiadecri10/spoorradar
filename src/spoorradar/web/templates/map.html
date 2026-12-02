@@ -13,6 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="{{ base_url }}/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"{{ site_name }}","url":"{{ base_url }}{{ path }}","inLanguage":"{{ lang }}","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"{{ base_url }}{{ u('search') }}?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+{% if adsense %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense }}" crossorigin="anonymous" nonce="{{ nonce }}"></script>{% endif %}
 {% if assets.maplibre %}<link rel="modulepreload" href="{{ assets.maplibre }}">{% endif %}
 {% if assets.maplibre_css %}<link rel="stylesheet" href="{{ assets.maplibre_css }}">{% endif %}
 {% if assets.styles %}<link rel="stylesheet" href="{{ assets.styles }}">{% endif %}
@@ -135,6 +136,6 @@
 </main>
 
 <script id="sr-config" type="application/json">{{ config_json|safe }}</script>
-{% if assets.app %}<script type="module" src="{{ assets.app }}"></script>{% endif %}
+{% if assets.app %}<script type="module" src="{{ assets.app }}" nonce="{{ nonce }}"></script>{% endif %}
 </body>
 </html>

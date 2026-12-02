@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
 from ..models import delay_class, series_of
@@ -136,7 +136,8 @@ def render(request: Request, lang: str, template: str, *, name: str, parts: tupl
     html = env.get_template(f"site/{template}").render(
         lang=lang, L=L, u=u, f=Fmt(lang), t=lambda key, **values: i18n.t(key, lang, **values),
         train_type=lambda value: i18n.train_type(value, lang),
-        site_name=ctx.settings.site_name, assets=assets(), nonce=request.state.nonce,
+        site_name=ctx.settings.site_name, adsense=ctx.settings.adsense_client, assets=assets(),
+        nonce=request.state.nonce,
         title=title, description=description, crumbs=trail, noindex=noindex, active=name,
         canonical=base + url(lang, name, *parts),
         alternates={code: base + url(code, name, *parts) for code in LANGS},
@@ -968,11 +969,16 @@ def status(request: Request, lang: str) -> HTMLResponse:
                   visits=_visits(ctx, today))
 
 
-def _text_page(name: str, title: tuple[str, str], description: tuple[str, str]):
+def _text_page(name: str, title: tuple[str, str], description: tuple[str, str],
+               with_ads: tuple[tuple[str, str], tuple[str, str]] | None = None):
+    """Een vaste tekstpagina. `with_ads` geeft de titel en beschrijving voor als er advertenties aan staan."""
+    plain = (title, description)
+
     @both(name)
     def page(request: Request, lang: str) -> HTMLResponse:
         ctx = request.app.state.ctx
         i = LANGS.index(lang)
+        title, description = with_ads if with_ads and ctx.settings.adsense_client else plain
         rng = ctx.stats.date_range()
         window = _window(ctx)
         return render(request, lang, f"{name}.html", name=name, title=title[i], description=description[i],
@@ -1014,7 +1020,12 @@ _text_page("about", ("Over deze site", "About this site"),
             "train in the Netherlands.")))
 _text_page("privacy", ("Privacy: geen cookies, geen tracking", "Privacy: no cookies, no tracking"),
            ("Deze site plaatst geen cookies, toont geen advertenties en laadt geen scripts van derden.",
-            "This site sets no cookies, shows no ads and loads no third-party scripts."))
+            "This site sets no cookies, shows no ads and loads no third-party scripts."),
+           with_ads=(("Privacy: advertenties en cookies", "Privacy: ads and cookies"),
+                     (("Deze site toont advertenties van Google AdSense. Welke cookies daarbij horen, wat je kunt "
+                      "weigeren en wat de site zelf bijhoudt."),
+                      ("This site shows ads from Google AdSense. Which cookies come with them, what you can refuse "
+                      "and what the site itself records."))))
 
 
 # --- robots, sitemaps, llms.txt -------------------------------------------------
@@ -1079,6 +1090,15 @@ def sitemap(name: str, request: Request) -> Response:
 def robots(request: Request) -> PlainTextResponse:
     base = request.app.state.ctx.settings.base_url
     return PlainTextResponse(f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /partials/\n\nSitemap: {base}/sitemap.xml\n")
+
+
+@router.get("/ads.txt", include_in_schema=False)
+def ads_txt(request: Request) -> PlainTextResponse:
+    """Verklaart welke partij advertenties op deze site mag verkopen; alleen als er advertenties aan staan."""
+    client = request.app.state.ctx.settings.adsense_client
+    if not client:
+        raise HTTPException(status_code=404)
+    return PlainTextResponse(f"google.com, {client.removeprefix('ca-')}, DIRECT, f08c47fec0942fa0\n")
 
 
 @router.get("/llms.txt", include_in_schema=False)

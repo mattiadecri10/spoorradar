@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,6 +24,9 @@ INFOPLUS_TOPICS = [ENV_DVS, ENV_DAS, ENV_RIT, ENV_POS, ENV_STB, ENV_TRB]
 KV6_TOPICS = ["/ARR/KV6posinfo", "/KEOLIS/KV6posinfo", "/QBUZZ/KV6posinfo", "/CXX/KV6posinfo"]
 
 
+ADSENSE_CLIENT = re.compile(r"ca-pub-\d{10,20}")
+
+
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path
@@ -34,6 +38,8 @@ class Settings:
     replay: Path | None
     replay_speed: float
     trust_proxy: bool = False
+    # De uitgeverscode van Google AdSense (ca-pub-...); leeg betekent: geen advertenties.
+    adsense_client: str = ""
 
     @property
     def db_path(self) -> Path:
@@ -55,6 +61,13 @@ def _flag(name: str, default: bool) -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on", "aan"}
 
 
+def _adsense_client() -> str:
+    raw = os.environ.get("SPOORRADAR_ADSENSE_CLIENT", "").strip()
+    if raw and not ADSENSE_CLIENT.fullmatch(raw):
+        raise ValueError("SPOORRADAR_ADSENSE_CLIENT moet de vorm ca-pub-<cijfers> hebben")
+    return raw
+
+
 def load() -> Settings:
     replay = os.environ.get("SPOORRADAR_REPLAY")
     return Settings(
@@ -68,6 +81,7 @@ def load() -> Settings:
         # voor tests en voor een tweede lokale instantie.
         # Alleen aanzetten achter een proxy die het adres van de bezoeker doorgeeft (Fly, Cloudflare).
         trust_proxy=_flag("SPOORRADAR_TRUST_PROXY", False),
+        adsense_client=_adsense_client(),
         ingest=_flag("SPOORRADAR_INGEST", True) and not replay,
         replay=Path(replay) if replay else None,
         replay_speed=float(os.environ.get("SPOORRADAR_REPLAY_SPEED", "1")),

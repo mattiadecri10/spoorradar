@@ -20,6 +20,7 @@
 {% if assets.styles %}<link rel="stylesheet" href="{{ assets.styles }}">{% endif %}
 <script nonce="{{ nonce }}">try{var p=localStorage.getItem('sr-theme');document.documentElement.dataset.theme=(p==='light'||p==='dark')?p:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');}catch(e){}</script>
 <script type="application/ld+json">{{ jsonld|safe }}</script>
+{% if adsense %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense }}" crossorigin="anonymous" nonce="{{ nonce }}"></script>{% endif %}
 </head>
 <body class="page">
 <a class="skip" href="#inhoud">{{ t('nav.skip') }}</a>
@@ -63,6 +64,6 @@
   <p>{{ L('Data: NS InfoPlus via GOVI/NDOV (CC0) en het treinarchief van Rijden de Treinen (CC BY 4.0). Kaart: OpenFreeMap, © OpenStreetMap-bijdragers.', 'Data: NS InfoPlus via GOVI/NDOV (CC0) and the Rijden de Treinen train archive (CC BY 4.0). Map: OpenFreeMap, © OpenStreetMap contributors.') }}</p>
 </footer>
 <div id="tip" class="tip" role="tooltip" hidden></div>
-{% if assets.pages %}<script type="module" src="{{ assets.pages }}"></script>{% endif %}
+{% if assets.pages %}<script type="module" src="{{ assets.pages }}" nonce="{{ nonce }}"></script>{% endif %}
 </body>
 </html>

@@ -79,7 +79,7 @@ def _map_page(request: Request, lang: str) -> HTMLResponse:
         if station is not None:
             names[code] = station.name
     config["names"] = names
-    return _render("map.html", lang, site_name=ctx.settings.site_name, assets=files, config_json=_script_json(config),
+    return _render("map.html", lang, site_name=ctx.settings.site_name, adsense=ctx.settings.adsense_client, assets=files, config_json=_script_json(config),
                    nonce=request.state.nonce, other_lang_url="/en/" if lang == "nl" else "/",
                    path="/" if lang == "nl" else "/en/", base_url=ctx.settings.base_url,
                    u=lambda name, *parts: url(lang, name, *parts))

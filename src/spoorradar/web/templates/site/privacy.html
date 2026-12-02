@@ -3,19 +3,25 @@
 <article class="prose">
 {% if lang == 'nl' %}
 <h1>Privacy</h1>
-<p class="lead">Deze site plaatst geen cookies, toont geen advertenties en laadt geen scripts of lettertypen van derden.</p>
+{% if adsense %}<p class="lead">Deze site toont advertenties van Google AdSense. Google en zijn partners kunnen daarbij cookies gebruiken; je kiest zelf of je dat toestaat. De site zelf volgt je niet.</p>
 <ul>
-  <li><strong>Geen accounts.</strong> Je kunt niets invullen dat aan jou is te koppelen.</li>
+  <li><strong>Advertenties.</strong> De advertenties komen van Google AdSense. Google en zijn advertentiepartners gebruiken cookies en vergelijkbare technieken om advertenties te tonen en te meten en, als je daar toestemming voor geeft, om ze af te stemmen op je interesses. Bij je eerste bezoek vraagt een venster van Google om je keuze. Lees <a href="https://policies.google.com/technologies/partner-sites?hl=nl" rel="noopener">hoe Google gegevens gebruikt van sites die zijn diensten gebruiken</a>; je advertentievoorkeuren pas je aan in <a href="https://myadcenter.google.com/" rel="noopener">Mijn advertentiecentrum</a>.</li>
+{% else %}<p class="lead">Deze site plaatst geen cookies, toont geen advertenties en laadt geen scripts of lettertypen van derden.</p>
+<ul>
+{% endif %}  <li><strong>Geen accounts.</strong> Je kunt niets invullen dat aan jou is te koppelen.</li>
   <li><strong>Thema.</strong> Je keuze voor licht of donker staat alleen in je eigen browser (lokale opslag) en wordt niet verstuurd.</li>
   <li><strong>Kaarttegels.</strong> De kaartondergrond komt van OpenFreeMap. Je browser haalt die tegels daar rechtstreeks op, waardoor OpenFreeMap je IP-adres ziet.</li>
-  <li><strong>Bezoekcijfers.</strong> De server telt hoe vaak elke paginasoort per dag wordt bekeken. Daarbij wordt geen cookie gezet en geen IP-adres bewaard.</li>
+  <li><strong>Bezoekcijfers.</strong> De server telt zelf hoe vaak elke paginasoort per dag wordt bekeken. Daarbij wordt geen cookie gezet en geen IP-adres bewaard.</li>
   <li><strong>Serverlogs.</strong> De server kan technische logregels bijhouden (tijdstip, adres van de pagina, IP-adres) om storingen op te sporen.</li>
 </ul>
 {% else %}
 <h1>Privacy</h1>
-<p class="lead">This site sets no cookies, shows no ads and loads no third-party scripts or fonts.</p>
+{% if adsense %}<p class="lead">This site shows ads from Google AdSense. Google and its partners may use cookies for them; you choose whether to allow that. The site itself does not track you.</p>
 <ul>
-  <li><strong>No accounts.</strong> There is nothing to fill in that can be linked to you.</li>
+  <li><strong>Ads.</strong> The ads come from Google AdSense. Google and its advertising partners use cookies and similar technologies to show and measure ads and, if you consent, to tailor them to your interests. On your first visit a Google window asks for your choice. Read <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>; you can change your ad preferences in <a href="https://myadcenter.google.com/" rel="noopener">My Ad Center</a>.</li>
+{% else %}<p class="lead">This site sets no cookies, shows no ads and loads no third-party scripts or fonts.</p>
+<ul>
+{% endif %}  <li><strong>No accounts.</strong> There is nothing to fill in that can be linked to you.</li>
   <li><strong>Theme.</strong> Your choice of light or dark is stored only in your own browser (local storage) and is not sent anywhere.</li>
   <li><strong>Map tiles.</strong> The base map comes from OpenFreeMap. Your browser fetches those tiles directly, so OpenFreeMap sees your IP address.</li>
   <li><strong>Visit figures.</strong> The server counts how often each type of page is viewed per day. No cookie is set and no IP address is stored.</li>

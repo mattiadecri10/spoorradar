@@ -71,6 +71,7 @@ De gratis feed staat **één verbinding per datastroom** toe. Start dus nooit ee
 | `SPOORRADAR_SITE_NAME` | `Treinvertragingen.nl` | naam in titels en kop |
 | `SPOORRADAR_TRUST_PROXY` | uit | alleen aan achter een proxy die het bezoekersadres doorgeeft |
 | `SPOORRADAR_INGEST` | aan | uit om zonder feed te draaien |
+| `SPOORRADAR_ADSENSE_CLIENT` | leeg | uitgeverscode van Google AdSense (`ca-pub-...`); leeg betekent geen advertenties |
 | `SPOORRADAR_REPLAY` | leeg | pad naar een opname om af te spelen |
 
 ## Testen

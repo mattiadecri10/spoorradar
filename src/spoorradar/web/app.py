@@ -26,7 +26,7 @@ from ..state.live import LiveState
 from ..stats.queries import Stats
 from ..stats.rollup import build_route_pairs, rollup_recent
 from ..store.db import Store
-from .guard import HeadAsGet, RateLimiter, Visits, client_ip
+from .guard import HeadAsGet, RateLimiter, Visits, client_ip, content_security_policy
 from .replay import Replay
 
 log = logging.getLogger(__name__)
@@ -285,15 +285,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         if response.headers.get("content-type", "").startswith("text/html"):
             response.headers.setdefault(
-                "Content-Security-Policy",
-                "default-src 'self'; "
-                f"script-src 'self' 'nonce-{request.state.nonce}'; "
-                "style-src 'self' 'unsafe-inline'; "
-                "img-src 'self' data: blob: https://tiles.openfreemap.org; "
-                "connect-src 'self' https://tiles.openfreemap.org; "
-                "worker-src 'self' blob:; font-src 'self'; object-src 'none'; form-action 'self'; "
-                "frame-ancestors 'none'; base-uri 'self'",
-            )
+                "Content-Security-Policy", content_security_policy(request.state.nonce, bool(settings.adsense_client)))
         return response
 
     from . import api, pages, site

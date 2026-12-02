@@ -15,8 +15,10 @@
 </ul>
 <h2>Waarom deze site</h2>
 <p>De officiële cijfers verschijnen per maand of per jaar en gaan over het hele land. Wie wil weten hoe zijn eigen station of trein het doet, vindt dat daar niet. Hier staat elk station, elke treinserie en elke dag apart, met de rekenmethode erbij.</p>
-<h2>Geen advertenties, geen tracking</h2>
-<p>De site toont geen advertenties, plaatst geen cookies en laadt geen scripts van derden. Lees de <a href="{{ u('privacy') }}">privacypagina</a>.</p>
+{% if adsense %}<h2>Advertenties</h2>
+<p>De site wordt betaald met advertenties van Google AdSense. De site zelf volgt je niet en telt bezoeken zonder cookies. Wat Google daarbij doet en wat je kunt weigeren staat op de <a href="{{ u('privacy') }}">privacypagina</a>.</p>
+{% else %}<h2>Geen advertenties, geen tracking</h2>
+<p>De site toont geen advertenties, plaatst geen cookies en laadt geen scripts van derden. Lees de <a href="{{ u('privacy') }}">privacypagina</a>.</p>{% endif %}
 <h2>Bronnen en licenties</h2>
 <p>De live gegevens komen uit NS InfoPlus via GOVI/NDOV. De historie komt uit het open treinarchief van <a href="https://www.rijdendetreinen.nl/open-data" rel="noopener">Rijden de Treinen</a> (CC BY 4.0). De kaart is van OpenFreeMap met gegevens van OpenStreetMap-bijdragers. De volledige uitleg staat op de pagina <a href="{{ u('method') }}">Methode</a>.</p>
 <h2>Geen reisadvies</h2>
@@ -35,8 +37,10 @@
 </ul>
 <h2>Why this site</h2>
 <p>Official figures are published per month or per year and cover the whole country. They do not tell you how your own station or train performs. Here every station, train series and day has its own page, with the calculation method alongside.</p>
-<h2>No ads, no tracking</h2>
-<p>The site shows no ads, sets no cookies and loads no third-party scripts. Read the <a href="{{ u('privacy') }}">privacy page</a>.</p>
+{% if adsense %}<h2>Ads</h2>
+<p>The site is paid for with ads from Google AdSense. The site itself does not track you and counts visits without cookies. What Google does and what you can refuse is on the <a href="{{ u('privacy') }}">privacy page</a>.</p>
+{% else %}<h2>No ads, no tracking</h2>
+<p>The site shows no ads, sets no cookies and loads no third-party scripts. Read the <a href="{{ u('privacy') }}">privacy page</a>.</p>{% endif %}
 <h2>Sources and licences</h2>
 <p>Live data comes from NS InfoPlus via GOVI/NDOV. The history comes from the open train archive of <a href="https://www.rijdendetreinen.nl/en/open-data" rel="noopener">Rijden de Treinen</a> (CC BY 4.0). The map is by OpenFreeMap with data from OpenStreetMap contributors. The full explanation is on the <a href="{{ u('method') }}">Method</a> page.</p>
 <h2>Not travel advice</h2>

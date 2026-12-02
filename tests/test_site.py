@@ -55,9 +55,9 @@ def _seed(path, today: date) -> None:
     store.close()
 
 
-@pytest.fixture()
-def client(tmp_path):
-    settings = replace(config.load(), data_dir=tmp_path, ingest=False, replay=None, base_url="https://example.test")
+def _client(tmp_path, **changes):
+    settings = replace(config.load(), data_dir=tmp_path, ingest=False, replay=None, base_url="https://example.test",
+                       **{"adsense_client": "", **changes})
     _seed(settings.db_path, date.today())
     geometry = tmp_path / "geometry"
     geometry.mkdir()
@@ -70,6 +70,16 @@ def client(tmp_path):
     with TestClient(app) as test_client:
         test_client.app_ctx = app.state.ctx
         yield test_client
+
+
+@pytest.fixture()
+def client(tmp_path):
+    yield from _client(tmp_path)
+
+
+@pytest.fixture()
+def ads_client(tmp_path):
+    yield from _client(tmp_path, adsense_client="ca-pub-1234567890123456")
 
 
 def test_agg_definitions():
@@ -360,3 +370,42 @@ def test_refund_page_is_linked_and_in_sitemap(client):
     assert '"@type":"FAQPage"' in page.text
     assert 'href="/geld-terug-bij-treinvertraging"' in client.get("/over").text      # in de voet van elke pagina
     assert "https://example.test/geld-terug-bij-treinvertraging" in client.get("/sitemaps/pages.xml").text
+
+
+def test_without_adsense_nothing_from_google_is_loaded(client):
+    for path in ("/", "/over", "/privacy"):
+        page = client.get(path)
+        assert "googlesyndication" not in page.text, path
+        assert "googlesyndication" not in page.headers["content-security-policy"], path
+    assert client.get("/ads.txt").status_code == 404
+    assert "geen cookies" in client.get("/privacy").text
+
+
+@pytest.mark.parametrize("path", ["/", "/en/", "/over", "/station/utrecht-centraal"])
+def test_with_adsense_every_page_loads_the_ad_script(ads_client, path):
+    page = ads_client.get(path)
+    policy = page.headers["content-security-policy"]
+
+    assert "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456" in page.text
+    assert "'strict-dynamic'" in policy and "frame-src https:" in policy
+    assert "object-src 'none'" in policy and "frame-ancestors 'none'" in policy
+
+
+def test_with_adsense_ads_txt_and_honest_privacy_texts(ads_client):
+    ads_txt = ads_client.get("/ads.txt")
+    privacy = ads_client.get("/privacy").text
+    about = ads_client.get("/over").text
+
+    assert ads_txt.text.strip() == "google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0"
+    assert ads_txt.headers["content-type"].startswith("text/plain")
+    assert "Google AdSense" in privacy and "plaatst geen cookies" not in privacy
+    assert "toont geen advertenties" not in about and "Google AdSense" in about
+    assert "No ads" not in ads_client.get("/en/about").text
+
+
+def test_adsense_client_setting_is_validated(monkeypatch):
+    monkeypatch.setenv("SPOORRADAR_ADSENSE_CLIENT", "ca-pub-1234567890123456")
+    assert config.load().adsense_client == "ca-pub-1234567890123456"
+    monkeypatch.setenv("SPOORRADAR_ADSENSE_CLIENT", "<script>")
+    with pytest.raises(ValueError):
+        config.load()
