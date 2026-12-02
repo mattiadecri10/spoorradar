@@ -547,4 +547,4 @@ Bron: Google-zoeksuggesties voor Nederland (volgorde, geen zoekvolumes). Echte v
 ## Repo openbaar (02-12-2026)
 
 - [x] https://github.com/mattiadecri10/spoorradar staat op openbaar. Vooraf de hele geschiedenis gescand: geen sleutels, wachtwoorden of kaartnummers.
-- [ ] Nog geen README en geen licentie: zonder licentie mag niemand de code hergebruiken, ook al is hij zichtbaar.
+- [x] README en MIT-licentie toegevoegd (02-12). De licentie dekt de code, niet de gegevens van NDOV, Rijden de Treinen en OpenStreetMap.
