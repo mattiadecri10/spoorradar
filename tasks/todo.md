@@ -536,3 +536,10 @@ Bron: Google-zoeksuggesties voor Nederland (volgorde, geen zoekvolumes). Echte v
 - Bronnen: alleen de sites van de vervoerders, Rijksoverheid en Verordening (EU) 2021/782, gelezen op 02-12-2026. Vaste gegevens en de controledatum staan in `web/refund.py`.
 - Bewust weggelaten omdat het niet te bevestigen was: percentages van Keolis/RRReis en Breng, Arriva buiten Groningen en Gelderland, minimumbedrag bij Arriva en Qbuzz, of NS uitkeert bij een staking van eigen personeel.
 - [ ] Elk halfjaar de regels opnieuw nalopen en `CHECKED` bijwerken.
+
+## Google Search Console (02-12-2026)
+
+- [x] Domeinproperty `treinvertragingen.nl` toegevoegd en geverifieerd via een TXT-regel in Cloudflare (`google-site-verification=...`; laten staan, anders vervalt de verificatie).
+- [x] `https://treinvertragingen.nl/sitemap.xml` ingediend.
+- [ ] Over een paar dagen in Search Console nakijken: sitemapstatus "Geslaagd", aantal ontdekte pagina's, en het rapport Pagina's voor wat wel en niet is geïndexeerd.
+- [ ] Bing Webmaster Tools: site toevoegen (kan importeren uit Search Console) en de sitemap indienen.
