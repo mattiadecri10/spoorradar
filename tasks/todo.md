@@ -542,4 +542,4 @@ Bron: Google-zoeksuggesties voor Nederland (volgorde, geen zoekvolumes). Echte v
 - [x] Domeinproperty `treinvertragingen.nl` toegevoegd en geverifieerd via een TXT-regel in Cloudflare (`google-site-verification=...`; laten staan, anders vervalt de verificatie).
 - [x] `https://treinvertragingen.nl/sitemap.xml` ingediend.
 - [ ] Over een paar dagen in Search Console nakijken: sitemapstatus "Geslaagd", aantal ontdekte pagina's, en het rapport Pagina's voor wat wel en niet is geïndexeerd.
-- [ ] Bing Webmaster Tools: site toevoegen (kan importeren uit Search Console) en de sitemap indienen.
+- Bing Webmaster Tools overgeslagen op 02-12 (keuze van de eigenaar; vraagt een eigen account). Bing vindt de sitemap via `robots.txt`.
