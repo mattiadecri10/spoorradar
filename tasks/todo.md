@@ -543,3 +543,8 @@ Bron: Google-zoeksuggesties voor Nederland (volgorde, geen zoekvolumes). Echte v
 - [x] `https://treinvertragingen.nl/sitemap.xml` ingediend.
 - [ ] Over een paar dagen in Search Console nakijken: sitemapstatus "Geslaagd", aantal ontdekte pagina's, en het rapport Pagina's voor wat wel en niet is geïndexeerd.
 - Bing Webmaster Tools overgeslagen op 02-12 (keuze van de eigenaar; vraagt een eigen account). Bing vindt de sitemap via `robots.txt`.
+
+## Repo openbaar (02-12-2026)
+
+- [x] https://github.com/mattiadecri10/spoorradar staat op openbaar. Vooraf de hele geschiedenis gescand: geen sleutels, wachtwoorden of kaartnummers.
+- [ ] Nog geen README en geen licentie: zonder licentie mag niemand de code hergebruiken, ook al is hij zichtbaar.
